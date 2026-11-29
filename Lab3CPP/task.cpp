@@ -15,7 +15,7 @@ static bool is_digit(int ch) { return ch >= '0' && ch <= '9'; }
 
 static void relax(Queue* q, const Vector* grid, Vector* self_dist, const Vector* other_dist,
     Vector* near_d, bool from_x, int rows, int cols,
-    int& best_dist, char& best_digit)
+    int& best_dist, int& best_digit)
 {
     queue_insert(q, END);
 
@@ -47,7 +47,7 @@ static void relax(Queue* q, const Vector* grid, Vector* self_dist, const Vector*
             if (od < INF && nd + od < best_dist)
             {
                 best_dist = nd + od;
-                best_digit = static_cast<char>(d_digit);
+                best_digit = d_digit;
             }
 
             if (!from_x || ch == '.') queue_insert(q, nr * cols + nc);
@@ -85,41 +85,42 @@ int main(int argc, char* argv[])
 
     Queue* qx = queue_create();
     Queue* qd = queue_create();
-    int start = -1;
 
     for (size_t i = 0; i < n; ++i)
     {
         int ch = static_cast<unsigned char>(lines[i]);
         vector_set(grid, i, ch);
-        vector_set(dist_x, i, INF);
-        vector_set(dist_d, i, INF);
-        vector_set(near_d, i, 0);
 
         int idx = static_cast<int>(i);
-        if (ch == 'X') start = idx;
         if (is_digit(ch))
         {
             vector_set(dist_d, i, 0);
             vector_set(near_d, i, ch);
             queue_insert(qd, idx);
         }
-    }
-
-    if (start != -1)
-    {
-        vector_set(dist_x, static_cast<size_t>(start), 0);
-        queue_insert(qx, start);
-
-        int best_dist = INF;
-        char best_digit = 0;
-
-        while (!queue_empty(qx) && !queue_empty(qd) && best_dist == INF)
+        else
         {
-            relax(qx, grid, dist_x, dist_d, near_d, true, rows, cols, best_dist, best_digit);
-            relax(qd, grid, dist_d, dist_x, near_d, false, rows, cols, best_dist, best_digit);
+            vector_set(dist_d, i, INF);
+            vector_set(near_d, i, -1);
         }
-        if (best_dist != INF) cout << best_digit << '\n';
+
+        if (ch == 'X')
+        {
+            vector_set(dist_x, i, 0);
+            queue_insert(qx, idx);
+        }
+        else vector_set(dist_x, i, INF);
     }
+
+    int best_dist = INF;
+    int best_digit = -1;
+
+    while (!queue_empty(qx) && !queue_empty(qd) && best_dist == INF)
+    {
+        relax(qx, grid, dist_x, dist_d, near_d, true, rows, cols, best_dist, best_digit);
+        relax(qd, grid, dist_d, dist_x, near_d, false, rows, cols, best_dist, best_digit);
+    }
+    if (best_dist != INF) cout << static_cast<char>(best_digit) << '\n';
 
     queue_delete(qx);
     queue_delete(qd);
