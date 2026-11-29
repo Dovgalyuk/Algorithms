@@ -4,10 +4,10 @@
 #include "vector.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <istream>
 #include <limits>
-#include <map>
 #include <optional>
 #include <stdexcept>
 #include <utility>
@@ -19,33 +19,40 @@ using GridVertex = pair<size_t, size_t>;  // cтрока столбец
 template <typename EdgeLabel, typename VertexLabel>
 class Graph
 {
-    using Edges = map<GridVertex, EdgeLabel>;
-
     struct Cell
     {
         optional<VertexLabel> label{in_place};
-        Edges outgoing;
+        array<optional<EdgeLabel>, 4> edgeLabels{};
     };
 
 public:
     struct NeighborIterator
     {
-        typename Edges::const_iterator current;
+        const Graph *graph;
+        GridVertex from;
+        size_t direction;
 
-        const GridVertex &operator*() const
+        GridVertex operator*() const
         {
-            return current->first;
+            return *graph->neighborAt(from, direction);
         }
 
         NeighborIterator &operator++()
         {
-            ++current;
+            ++direction;
+            skipMissing();
             return *this;
         }
 
         bool operator!=(const NeighborIterator &other) const
         {
-            return current != other.current;
+            return direction != other.direction;
+        }
+
+        void skipMissing()
+        {
+            while (direction < 4 && !graph->cell(from).edgeLabels[direction])
+                ++direction;
         }
     };
 
@@ -94,13 +101,9 @@ public:
                 auto &target = replacement.cell(vertex);
                 target = cell(vertex);
 
-                for (auto edge = target.outgoing.begin(); edge != target.outgoing.end();)
-                {
-                    if (!replacement.inside(edge->first))
-                        edge = target.outgoing.erase(edge);
-                    else
-                        ++edge;
-                }
+                for (size_t direction = 0; direction < 4; ++direction)
+                    if (!replacement.neighborAt(vertex, direction))
+                        target.edgeLabels[direction].reset();
             }
         }
 
@@ -124,10 +127,14 @@ public:
             return false;
 
         cell(vertex).label.reset();
-        cell(vertex).outgoing.clear();
+        cell(vertex).edgeLabels = {};
 
-        for (size_t i = 0; i < cells.size(); ++i)
-            cells[i].outgoing.erase(vertex);
+        for (size_t direction = 0; direction < 4; ++direction)
+        {
+            const auto neighbor = neighborAt(vertex, direction);
+            if (neighbor)
+                cell(*neighbor).edgeLabels[(direction + 2) % 4].reset();
+        }
 
         return true;
     }
@@ -135,33 +142,44 @@ public:
     // добавление ориентированного ребра из from в to с заданной пометкой
     bool addEdge(GridVertex from, GridVertex to, const EdgeLabel &label = EdgeLabel{})
     {
-        return hasVertex(from) && hasVertex(to) && cell(from).outgoing.emplace(to, label).second;
+        const auto direction = directionTo(from, to);
+        if (!direction || cell(from).edgeLabels[*direction])
+            return false;
+
+        cell(from).edgeLabels[*direction].emplace(label);
+        return true;
     }
 
     // удаление ребра из from в to, если оно существует
     bool removeEdge(GridVertex from, GridVertex to)
     {
-        return hasVertex(from) && cell(from).outgoing.erase(to) != 0;
+        const auto direction = directionTo(from, to);
+        if (!direction || !cell(from).edgeLabels[*direction])
+            return false;
+
+        cell(from).edgeLabels[*direction].reset();
+        return true;
     }
 
     // проверка существует ли ребро из from в to
     bool hasEdge(GridVertex from, GridVertex to) const
     {
-        return hasVertex(from) && cell(from).outgoing.count(to) != 0;
+        const auto direction = directionTo(from, to);
+        return direction && cell(from).edgeLabels[*direction].has_value();
     }
 
     // возврат пометки ребра из from в to
     const EdgeLabel &edgeLabel(GridVertex from, GridVertex to) const
     {
-        requireVertex(from);
-        return cell(from).outgoing.at(to);
+        const auto direction = requireEdge(from, to);
+        return *cell(from).edgeLabels[direction];
     }
 
     // присвоение пометки существующего ребра из from в to
     void setEdgeLabel(GridVertex from, GridVertex to, const EdgeLabel &label)
     {
-        requireVertex(from);
-        cell(from).outgoing.at(to) = label;
+        const auto direction = requireEdge(from, to);
+        *cell(from).edgeLabels[direction] = label;
     }
 
     // возврат пометки вершины
@@ -200,8 +218,9 @@ public:
     NeighborRange neighbors(GridVertex vertex) const
     {
         requireVertex(vertex);
-        const auto &edges = cell(vertex).outgoing;
-        return {{edges.begin()}, {edges.end()}};
+        NeighborIterator first{this, vertex, 0};
+        first.skipMissing();
+        return {first, {this, vertex, 4}};
     }
 
     // чтение графа из потока: размеры, пометки вершин по строкам, число рёбер и записи о рёбрах (строка_от столбец_от строка_до столбец_до пометка_ребра)
@@ -286,6 +305,44 @@ private:
 
     Cell &cell(GridVertex vertex) { return cells[index(vertex)]; }
     const Cell &cell(GridVertex vertex) const { return cells[index(vertex)]; }
+
+    // направления идут по часовой стрелке: вверх, вправо, вниз, влево
+    optional<GridVertex> neighborAt(GridVertex vertex, size_t direction) const
+    {
+        const auto [row, column] = vertex;
+
+        if (direction == 0 && row > 0)
+            return GridVertex{row - 1, column};
+        if (direction == 1 && column + 1 < columnCount)
+            return GridVertex{row, column + 1};
+        if (direction == 2 && row + 1 < rowCount)
+            return GridVertex{row + 1, column};
+        if (direction == 3 && column > 0)
+            return GridVertex{row, column - 1};
+
+        return nullopt;
+    }
+
+    optional<size_t> directionTo(GridVertex from, GridVertex to) const
+    {
+        if (!hasVertex(from) || !hasVertex(to))
+            return nullopt;
+
+        for (size_t direction = 0; direction < 4; ++direction)
+            if (neighborAt(from, direction) == to)
+                return direction;
+
+        return nullopt;
+    }
+
+    size_t requireEdge(GridVertex from, GridVertex to) const
+    {
+        const auto direction = directionTo(from, to);
+        if (!direction || !cell(from).edgeLabels[*direction])
+            throw out_of_range("Ребро не существует");
+
+        return *direction;
+    }
 
     void requireVertex(GridVertex vertex) const
     {

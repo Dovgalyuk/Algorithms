@@ -30,16 +30,19 @@ int main()
         graph.setEdgeLabel(a, b, 9);
         check(graph.edgeLabel(a, b) == 9, "Неверная пометка ребра");
 
-        graph.addEdge(a, c);
+        // клетки a и c не имеют общей стороны.
+        check(!graph.addEdge(a, c), "Добавлено ребро между несоседними клетками");
+        graph.addEdge(b, a);
+        graph.addEdge(b, c);
+
         vector<GridVertex> neighbors;
-        for (const auto &neighbor : graph.neighbors(a))
+        for (const auto &neighbor : graph.neighbors(b))
             neighbors.push_back(neighbor);
 
-        check(neighbors == vector<GridVertex>{b, c}, "Неверный список соседей");
-        check(graph.removeEdge(a, c) && !graph.hasEdge(a, c), "Ребро не удалено");
+        check(neighbors == vector<GridVertex>{c, a}, "Неверный список соседей");
+        check(graph.removeEdge(b, a) && !graph.hasEdge(b, a), "Ребро не удалено");
 
-        // проверка удаления и восстановления вершин
-        graph.addEdge(b, c);
+        // проверка удаления вершины с входящим и исходящим рёбрами.
         check(graph.removeVertex(b), "Вершина не удалена");
         check(!graph.hasVertex(b) && !graph.hasEdge(a, b),
               "Вершина или её входящее ребро остались в графе");
@@ -50,13 +53,12 @@ int main()
         // проверка сохранения рёбер и пометок при изменении размера
         graph.resize(2, 3);
         const GridVertex retained{1, 1};
-        graph.addEdge(a, retained, 4);
-        graph.addEdge(a, c);
+        graph.addEdge(b, retained, 4);
+        graph.addEdge(b, c);
         graph.resize(2, 2);
 
         check(graph.rows() == 2 && graph.columns() == 2, "Неверный размер сетки");
-        check(graph.hasEdge(a, retained) && !graph.hasEdge(a, c),
-              "Неверный набор рёбер после изменения размера");
+        check(graph.hasEdge(b, retained) && !graph.hasEdge(b, c), "Неверный набор рёбер после изменения размера");
 
         const auto labels = graph.vertexLabels();
         check(labels.get(0) == "начало" && labels.get(1) == "середина",
