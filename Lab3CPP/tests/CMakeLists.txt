@@ -51,3 +51,15 @@ add_test(
     COMMAND Labirint ${CMAKE_CURRENT_SOURCE_DIR}/nine.txt
 )
 set_tests_properties(LabirintTest9 PROPERTIES PASS_REGULAR_EXPRESSION "9")
+
+add_test(
+    NAME LabirintTest10
+    COMMAND Labirint ${CMAKE_CURRENT_SOURCE_DIR}/ten.txt
+)
+set_tests_properties(LabirintTest10 PROPERTIES PASS_REGULAR_EXPRESSION "No")
+
+add_test(
+    NAME LabirintTest11
+    COMMAND Labirint ${CMAKE_CURRENT_SOURCE_DIR}/eleven.txt
+)
+set_tests_properties(LabirintTest11 PROPERTIES PASS_REGULAR_EXPRESSION "No")
