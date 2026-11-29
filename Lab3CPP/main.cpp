@@ -14,11 +14,20 @@ struct Cell
     int c;
 };
 
+// Тип для строки ромбического лабиринта (вектор чисел)
+typedef std::vector<int> MazeRow;
+
 // Тип для представления ромбического лабиринта (двумерный вектор чисел)
-typedef std::vector<std::vector<int>> Maze;
+typedef std::vector<MazeRow> Maze;
+
+// Тип для строки таблицы посещенных клеток (вектор флагов)
+typedef std::vector<bool> VisitedRow;
 
 // Тип для таблицы посещенных клеток (двумерный вектор флагов)
-typedef std::vector<std::vector<bool>> Visited;
+typedef std::vector<VisitedRow> Visited;
+
+// Тип для списка клеток (соседей)
+typedef std::vector<Cell> Cells;
 
 // Функция 1: Чтение ромбического лабиринта из файла
 bool read_maze(const std::string &filename, Maze &maze)
@@ -34,7 +43,7 @@ bool read_maze(const std::string &filename, Maze &maze)
     while (std::getline(file, line))
     {
         std::istringstream iss(line);
-        std::vector<int> row;
+        MazeRow row;
         int val;
         while (iss >> val)
             row.push_back(val);
@@ -45,9 +54,9 @@ bool read_maze(const std::string &filename, Maze &maze)
 }
 
 // Функция 2: Поиск соседних клеток (слева, справа, сверху, снизу)
-std::vector<Cell> get_neighbors(const Maze &maze, int r, int c)
+Cells get_neighbors(const Maze &maze, int r, int c)
 {
-    std::vector<Cell> neighbors;
+    Cells neighbors;
     int rows = (int)maze.size();
     int center = rows / 2;
 
