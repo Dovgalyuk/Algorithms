@@ -104,3 +104,18 @@ void Vector::resize(size_t size)
 
     length = size;
 }
+
+void Vector::swap(Vector& other) noexcept
+{
+    Data* temp_data = data;
+    data = other.data;
+    other.data = temp_data;
+
+    size_t temp_length = length;
+    length = other.length;
+    other.length = temp_length;
+
+    size_t temp_capacity = capacity;
+    capacity = other.capacity;
+    other.capacity = temp_capacity;
+}

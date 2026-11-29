@@ -48,7 +48,7 @@ void Queue::insert(Data value)
             new_data.set(i, data.get((head + i) % old_capacity));
         }
 
-        data = new_data;
+        data.swap(new_data);
         head = 0;
     }
 

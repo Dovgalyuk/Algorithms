@@ -48,6 +48,12 @@ int main(int argc, char* argv[])
         maze.push_back(layer);
     }
 
+    if (maze.empty() || maze[0].empty() || maze[0][0].empty())
+    {
+        cerr << "Invalid or empty maze" << endl;
+        return 1;
+    }
+
     int layers = static_cast<int>(maze.size());
     int rows = static_cast<int>(maze[0].size());
     int cols = static_cast<int>(maze[0][0].size());

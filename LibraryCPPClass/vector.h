@@ -18,7 +18,7 @@ public:
     // Assignment operator
     Vector& operator=(const Vector& a);
 
-    // Deletes vector structure and internal data
+    // Deletes vector
     ~Vector();
 
     // Retrieves vector element with the specified index
@@ -30,9 +30,11 @@ public:
     // Retrieves current vector size
     size_t size() const;
 
-    // Changes the vector size (may increase or decrease)
-    // Should be O(1) on average
+    // Changes the vector size
     void resize(size_t size);
+
+    // Swaps two vectors
+    void swap(Vector& other) noexcept;
 
 private:
     void copyFrom(const Vector& a);
