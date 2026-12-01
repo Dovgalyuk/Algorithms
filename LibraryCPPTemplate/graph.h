@@ -1,8 +1,10 @@
 #ifndef GRAPH_TEMPLATE_H
 #define GRAPH_TEMPLATE_H
 #include <string>
+#include <cstddef>
 
 #include "list.h"
+#include "vector.h"
 
 template <typename E, typename V>
 class Graph {
@@ -10,12 +12,12 @@ private:
     class Edge {
     private:
         std::string to;
-        E value;
+        E value{};
     public:
 
         Edge() = default;
 
-        Edge(std::string& to, E& value) : to(to), value(value) {};
+        Edge(const std::string& to, const E& value) : to(to), value(value) {};
 
         const std::string& getTo() const {
             return to;
@@ -33,13 +35,13 @@ private:
     class Vertex {
     private:
         std::string name;
-        V value;
+        V value{};
         List<Edge> edges;
     public:
 
         Vertex() = default;
 
-        Vertex(std::string& name, V& value) : name(name), value(value) {};
+        Vertex(const std::string& name, const V& value) : name(name), value(value) {};
 
         const std::string& getName() const{
             return name;
@@ -64,6 +66,22 @@ private:
 
     List<Vertex> vertices;
 
+    Vertex* findVertex(const std::string& name) {
+        for (auto item = vertices.first(); item; item = item->next()) {
+            if (item->data_ref().getName() == name) return  &item->data_ref();
+        }
+        return nullptr;
+    }
+
+    Edge* findEdge(Vertex* vert, const std::string& to) {
+        if (vert == nullptr) return nullptr;
+
+        for (auto item = vert->getEdges().first(); item; item = item->next()) {
+            if (item->data_ref().getTo() == to) return &item->data_ref();
+        }
+        return nullptr;
+    }
+
 public:
     Graph() = default;
 
@@ -73,9 +91,123 @@ public:
         }
     }
 
-    bool add_vertex(std::string& name, V& value = V{});
+    bool has_edge(const std::string& from, const std::string& to) {
+        Vertex* v = findVertex(from);
+        return findEdge(v, to);
+    }
 
-    bool remove_vertex(std::string& name);
+    bool add_edge(const std::string& from, const std::string& to, const E& val = E{}) {
+        Vertex* vFrom = findVertex(from);
+        Vertex* vTo = findVertex(to);
+
+        if (vFrom == nullptr || vTo == nullptr) return false;
+
+        if (findEdge(vFrom, to) != nullptr) return false;
+
+        vFrom->getEdges().insert(Edge(to, val));
+
+        return true;
+    }
+
+    bool set_edge_value(const std::string& from, const std::string& to, const E& val) {
+        Vertex* v = findVertex(from);
+        Edge* e = findEdge(v, to);
+
+        if (e == nullptr) return false;
+        e->setValue(val);
+        return true;
+    }
+
+    E get_edge_value(const std::string& from, const std::string& to) {
+        Vertex* v = findVertex(from);
+        Edge* e = findEdge(v, to);
+
+        if (e == nullptr) return E{};
+
+        return e->getValue();
+    }
+
+    bool remove_edge(const std::string& from, const std::string& to) {
+        Vertex* v = findVertex(from);
+
+        if (v == nullptr) return false;
+
+        for (auto item = v->getEdges().first(); item; item = item->next()) {
+            if (item->data_ref().getTo() == to) {
+                v->getEdges().erase_next(item->prev());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool add_vertex(const std::string& name, const V& value = V{}) {
+        if (findVertex(name) != nullptr) return false;
+
+        vertices.insert(Vertex(name, value));
+
+        return true;
+    }
+
+    bool set_vertex_value(const std::string& name, const V& val) {
+        Vertex* v = findVertex(name);
+
+        if (v == nullptr) return false;
+
+        v->setValue(val);
+
+        return true;
+    }
+
+    V get_vertex_value(const std::string& name) {
+        Vertex* v = findVertex(name);
+
+        if (v == nullptr) return V{};
+        return v->getValue();
+    }
+
+    bool remove_vertex(const std::string& name) {
+        if (findVertex(name) == nullptr) return false;
+
+        for (auto item = vertices.first(); item; item = item->next()) {
+            List<Edge>* edges = &item->data_ref().getEdges();
+
+            for (auto edge = edges->first(); edge; edge = edge->next()) {
+                if (edge->data_ref().getTo() == name) {
+                    edges->erase_next(edge->prev());
+                    break;
+                }
+            }
+        }
+
+        for (auto item = vertices.first(); item; item = item->next()) {
+            if (item->data_ref().getName() == name) {
+                vertices.erase_next(item->prev());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    Vector<V> get_vertex_values() {
+        Vector<V> values;
+
+        for (auto item = vertices.first(); item; item = item->next()) {
+            values.set(values.size(), item->data_ref().getValue());
+        }
+
+        return values;
+    }
+
+    Vector<std::string> get_vertex_names() {
+        Vector<std::string> names;
+
+        for (auto item = vertices.first(); item; item = item->next()) {
+            names.set(names.size(),item->data_ref().getName());
+        }
+
+        return names;
+    }
 };
 
 #endif //GRAPH_TEMPLATE_H
