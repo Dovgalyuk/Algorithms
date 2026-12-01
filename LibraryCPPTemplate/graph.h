@@ -104,7 +104,7 @@ public:
         }
 
         Neighbor next() override {
-            if (current == nullptr) throw std::out_of_range("no next neighboor");
+            if (current == nullptr) throw std::out_of_range("no next neighbor");
 
             Neighbor neighbor{current->data_ref().getTo(), current->data_ref().getValue()};
 
@@ -240,7 +240,7 @@ public:
         return names;
     }
 
-    GraphIterator neighboors(const std::string& name) {
+    GraphIterator neighbors(const std::string& name) {
         Vertex* v = findVertex(name);
 
         if (v == nullptr) return GraphIterator(nullptr);
