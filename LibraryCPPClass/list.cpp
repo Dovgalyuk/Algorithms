@@ -49,7 +49,7 @@ List::List() : dummy_(new Item()) {
 
 List::List(const List& a) : dummy_(new Item()) {
     for (const Item* it = a.first(); it != nullptr; it = it->next()) {
-        insert_after(last(), it->data());
+        insert_after(dummy_->prev_, it->data());
     }
 }
 
@@ -100,7 +100,7 @@ const List::Item* List::last() const {
 }
 
 List::Item* List::insert(Data data) {
-    return insert_after(nullptr, data);
+    return insert_after(dummy_, data);
 }
 
 List::Item* List::insert_after(Item* item, Data data) {
@@ -113,7 +113,7 @@ List::Item* List::insert_after(Item* item, Data data) {
 }
 
 List::Item* List::erase_first() {
-    return erase_next(nullptr);
+    return erase_next(dummy_);
 }
 
 List::Item* List::erase_next(Item* item) {
