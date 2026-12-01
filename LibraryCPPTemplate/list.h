@@ -50,7 +50,7 @@ public:
     // copy constructor
     List(const List &a) : List()
     {
-        for (Item* item = a.head; item != a.head; item = item->nextItem) {
+        for (Item* item = a.head->nextItem; item != a.head; item = item->nextItem) {
             insert_after(last(), item->value);
         }
     }
