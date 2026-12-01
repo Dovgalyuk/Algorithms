@@ -249,10 +249,12 @@ public:
     }
 
     bool read(std::istream& input) {
-        size_t vCount = 0;
-        size_t eCount = 0;
+        int vCount = 0;
+        int eCount = 0;
 
         if ( !(input >> vCount >> eCount) ) return false;
+
+        if ( vCount < 0 || eCount < 0 ) return false;
 
         Graph graph;
 
