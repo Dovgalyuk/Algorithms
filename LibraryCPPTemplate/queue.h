@@ -4,7 +4,6 @@
 template <typename Data> class Queue
 {
 public:
-    // Create empty queue
     Queue()
     {
     }

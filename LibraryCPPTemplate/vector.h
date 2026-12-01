@@ -34,7 +34,7 @@ public:
         Data *new_data = nullptr;
 
         if (a.capacity > 0) {
-            new_data = new Data[capacity]{};
+            new_data = new Data[a.capacity]{};
 
             for (size_t i = 0; i < a.vec_size; i++) {
                 new_data[i] = a.vector[i];

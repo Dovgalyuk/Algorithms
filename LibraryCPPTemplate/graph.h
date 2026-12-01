@@ -268,6 +268,32 @@ public:
         return Iterator(vert->edges.first());
     }
 
+    void reader(std::istream& input) {
+        size_t v_count;
+        size_t e_count;
+
+        input >> v_count >> e_count;
+
+        for (size_t i = 0; i < v_count; i++) {
+            std::string name;
+            VType value;
+
+            input >> name >> value;
+
+            add_vertex(name, value);
+        }
+
+        for (size_t i = 0; i < e_count; i++) {
+            std::string first;
+            std::string second;
+            EType value;
+
+            input >> first >> second >> value;
+
+            add_edge(first, second, value);
+        }
+    }
+
 };
 
 #endif //ALGORITHMS_GRAPH_H
