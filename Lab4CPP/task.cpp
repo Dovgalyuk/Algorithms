@@ -1,6 +1,6 @@
 #include "task.h"
 #include "priorityQueue.h"
-#include <fstream>
+#include <ostream>
 
 void add_neighbors(Graph<bool, int>& graph,
                    PriorityQueue<PrimEdge>& queue,
@@ -47,10 +47,10 @@ Vector<PrimEdge> solve(Graph<bool, int>& graph, const std::string& start) {
     return result;
 }
 
-void writer(const Vector<PrimEdge>& result, std::ofstream& output) {
+void writer(const Vector<PrimEdge>& result, std::ostream& output) {
     for (size_t i = 0; i < result.size(); i++) {
         PrimEdge edge = result.get(i);
 
-        output << edge.to << " " << edge.from << edge.weight << '\n';
+        output << edge.from << " " << edge.to << " " << edge.weight << '\n';
     }
 }
