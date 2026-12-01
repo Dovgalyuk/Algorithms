@@ -48,19 +48,34 @@ public:
     }
 
     // copy constructor
-    List(const List &a)
+    List(const List &a) : List()
     {
+        for (Item* item = a.head; item != a.head; item = item->nextItem) {
+            insert_after(last(), item->value);
+        }
     }
 
     // assignment operator
     List &operator=(const List &a)
     {
+        if (this == &a) return *this;
+
+        while (first() != nullptr) erase_first();
+
+        for (Item* item = a.head->nextItem; item != a.head; item = item->nextItem) {
+            insert_after(last(), item->value);
+        }
+
         return *this;
     }
 
     // Destroys the list and frees the memory
     ~List()
     {
+        while (first() != nullptr) {
+            erase_first();
+        }
+        delete head;
     }
 
     // Retrieves the first item from the list
@@ -104,7 +119,7 @@ public:
     // Returns pointer to the item next to the deleted one.
     Item *erase_first()
     {
-        return nullptr;
+        return erase_next(head);
     }
 
     // Deletes the list item following the specified one.
@@ -113,7 +128,18 @@ public:
     // Should be O(1)
     Item *erase_next(Item *item)
     {
-        return nullptr;
+        if (item == nullptr) item = head;
+
+        Item* delItem = item->nextItem;
+
+        if (delItem == head) return nullptr;
+
+        item->nextItem = delItem->nextItem;
+        delItem->nextItem->prevItem = item;
+
+        delete delItem;
+
+        return item->next();
     }
 private:
     Item* head;
