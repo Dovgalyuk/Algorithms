@@ -6,17 +6,45 @@ template <typename Data> class List
 public:
     class Item
     {
-    public:
-        Item *next() { return nullptr; }
-        Item *prev() { return nullptr; }
-        Data data() const { return Data(); }
     private:
-        // internal data here
+        Item* nextItem = nullptr;
+        Item* prevItem = nullptr;
+        Data value{};
+        bool dummy = false;
+
+        friend class List<Data>;
+    public:
+        Item *next() {
+            if (nextItem == nullptr || nextItem->dummy) {
+                return nullptr;
+            }
+            return nextItem;
+        }
+        Item *prev() {
+            if (prevItem == nullptr || prevItem->dummy) {
+                return nullptr;
+            }
+            return prevItem;
+        }
+        Data data() const { return value; }
+
+        Data& data_ref() {
+            return value;
+        }
+
+        const Data& data_ref() const {
+            return value;
+        }
     };
 
     // Creates new list
     List()
     {
+        head = new Item;
+
+        head->dummy = true;
+        head->nextItem = head;
+        head->prevItem = head;
     }
 
     // copy constructor
@@ -38,26 +66,38 @@ public:
     // Retrieves the first item from the list
     Item *first()
     {
-        return nullptr;
+        return head->next();
     }
 
     // Retrieves the last item of the list
     Item *last()
     {
-        return nullptr;
+        return head->prev();
     }
 
     // Inserts new list item into the beginning
     Item *insert(Data data)
     {
-        return nullptr;
+        return insert_after(head, data);
     }
 
     // Inserts new list item after the specified item
     // Inserts first element if item is null
     Item *insert_after(Item *item, Data data)
     {
-        return nullptr;
+        if (item == nullptr) item = head;
+
+        Item* newItem = new Item;
+
+        newItem->value = data;
+
+        newItem->nextItem = item->nextItem;
+        newItem->prevItem = item;
+
+        item->nextItem->prevItem = newItem;
+        item->nextItem = newItem;
+
+        return newItem;
     }
 
     // Deletes the first list item.
@@ -76,7 +116,7 @@ public:
         return nullptr;
     }
 private:
-    // private data should be here
+    Item* head;
 };
 
 #endif
