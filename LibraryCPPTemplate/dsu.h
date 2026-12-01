@@ -1,5 +1,5 @@
-#ifndef ALGORITHMS_DSU_H
-#define ALGORITHMS_DSU_H
+#ifndef DSU_TEMPLATE_H
+#define DSU_TEMPLATE_H
 
 #include <cstddef>
 #include "vector.h"
@@ -42,4 +42,4 @@ public:
     }
 };
 
-#endif //ALGORITHMS_DSU_H
+#endif //DSU_TEMPLATE_H
