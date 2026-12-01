@@ -17,7 +17,16 @@ int main()
     for (size_t i = 0 ; i < vector.size() ; ++i)
         vector.set(i, i);
 
-    vector = vector;
+    // it was clang self-assignment error
+    /*
+     * /Users/alman790/Desktop/Algorithms/LibraryCPPTemplate/Tests/vector.cpp:20:12: error: explicitly assigning value of variable of type 'MyVector'
+     *    (aka 'Vector<int>') to itself [-Werror,-Wself-assign-overloaded]
+     * 20 |     vector = vector;
+     *    |     ~~~~~~ ^ ~~~~~~
+     */
+
+    MyVector* ptr = &vector;
+    *ptr = *ptr;
 
     for (size_t i = 0 ; i < vector.size() ; ++i)
     {
