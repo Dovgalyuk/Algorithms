@@ -78,3 +78,38 @@ void merge_sort(Vector<WeightedEdge>& edges, size_t left, size_t right) {
 
     merge(edges, left, mid, right);
 }
+
+bool kruskal(MyGraph& graph, MyGraph& tree) {
+
+    Vector<std::string> names = graph.get_vertex_names();
+    Vector<WeightedEdge> edges = get_edges(graph, names);
+
+    if (names.size() == 0) return false;
+
+    merge_sort(edges, 0, edges.size());
+
+    DSU dsu(names.size());
+    MyGraph res;
+
+    for (size_t i = 0; i < names.size(); ++i) {
+        res.add_vertex(names.get(i), graph.get_vertex_value(names.get(i)));
+    }
+
+    size_t count = 0;
+
+    for (size_t i = 0; i < edges.size(); ++i) {
+        WeightedEdge e = edges.get(i);
+
+        if (dsu.unite(e.from, e.to)) {
+            res.add_edge(names.get(e.from), names.get(e.to), e.weight);
+            count++;
+        }
+
+        if (count == names.size() - 1) break;
+    }
+
+    if (count != names.size() - 1) return false;
+
+    tree = res;
+    return true;
+}
