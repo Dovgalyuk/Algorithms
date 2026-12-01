@@ -116,7 +116,8 @@ int main()
     int count = 0;
     for (auto it = g5.neighborsBegin("X"); it != g5.neighborsEnd("X"); ++it)
     {
-        (void)(*it);
+        size_t idx = *it;
+        (void)idx;
         ++count;
     }
     if (count != 3)

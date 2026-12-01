@@ -28,16 +28,14 @@ public:
             if (a.size_ > capacity_)
             {
                 Data *new_data = new Data[a.size_];
-                for (size_t i = 0; i < a.size_; ++i)
-                    new_data[i] = a.data_[i];
+                copy_from(a, new_data);
                 delete[] data_;
                 data_ = new_data;
                 capacity_ = a.size_;
             }
             else
             {
-                for (size_t i = 0; i < a.size_; ++i)
-                    data_[i] = a.data_[i];
+                copy_from(a, data_);
             }
             size_ = a.size_;
         }
@@ -82,6 +80,12 @@ public:
     }
 
 private:
+    void copy_from(const Vector &a, Data *dest)
+    {
+        for (size_t i = 0; i < a.size_; ++i)
+            dest[i] = a.data_[i];
+    }
+    
     Data  *data_;
     size_t size_;
     size_t capacity_;

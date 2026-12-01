@@ -74,8 +74,8 @@ DijkstraResult<VertexMark, EdgeMark> dijkstra(
 
         for (auto it = graph.neighborsBegin(u_name); it != graph.neighborsEnd(u_name); ++it)
         {
-            std::string v_name = *it;
-            size_t v = find_idx(v_name);
+            size_t v = *it;
+            std::string v_name = names.get(v);
             EdgeMark weight = graph.getEdgeMark(u_name, v_name);
             EdgeMark new_dist = d + weight;
 

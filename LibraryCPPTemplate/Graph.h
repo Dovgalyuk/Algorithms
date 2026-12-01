@@ -11,6 +11,9 @@ template <typename VertexMark, typename EdgeMark>
 class Graph
 {
 public:
+    typedef Vector<Vector<EdgeMark>> MatrixType;
+    typedef Vector<Vector<bool>> HasEdgeType;
+
     Graph() {}
 
     explicit Graph(size_t vertex_count)
@@ -74,7 +77,7 @@ public:
     {
         size_t i = findIndex(from);
         size_t j = findIndex(to);
-        
+
         Vector<EdgeMark> row = matrix_.get(i);
         row.set(j, mark);
         matrix_.set(i, row);
@@ -139,10 +142,10 @@ public:
     class NeighborIterator
     {
     public:
-        NeighborIterator(const Vector<bool>& row, const Vector<std::string>& names, size_t start_idx)
-            : row_(row), names_(names), current_idx_(start_idx) { advance(); }
+        NeighborIterator(const Vector<bool>& row, size_t start_idx)
+            : row_(row), current_idx_(start_idx) { advance(); }
 
-        std::string operator*() const { return names_.get(current_idx_); }
+        size_t operator*() const { return current_idx_; }
 
         NeighborIterator& operator++() { ++current_idx_; advance(); return *this; }
 
@@ -153,20 +156,19 @@ public:
             while (current_idx_ < row_.size() && !row_.get(current_idx_)) ++current_idx_;
         }
         Vector<bool> row_;
-        Vector<std::string> names_;
         size_t current_idx_;
     };
 
     NeighborIterator neighborsBegin(const std::string &name) const
     {
         size_t idx = findIndex(name);
-        return NeighborIterator(has_edge_.get(idx), names_, 0);
+        return NeighborIterator(has_edge_.get(idx), 0);
     }
 
     NeighborIterator neighborsEnd(const std::string &name) const
     {
         size_t idx = findIndex(name);
-        return NeighborIterator(has_edge_.get(idx), names_, has_edge_.get(idx).size());
+        return NeighborIterator(has_edge_.get(idx), has_edge_.get(idx).size());
     }
 
     friend std::istream &operator>>(std::istream &is, Graph &g)
@@ -198,8 +200,8 @@ public:
 private:
     Vector<std::string> names_;
     Vector<VertexMark> vertex_marks_;
-    Vector<Vector<EdgeMark>> matrix_;
-    Vector<Vector<bool>> has_edge_;
+    MatrixType matrix_;
+    HasEdgeType has_edge_;
 
     size_t findIndexNoThrow(const std::string &name) const
     {
@@ -236,8 +238,8 @@ private:
 
     void shrinkMatrix(size_t remove_idx, size_t new_size)
     {
-        Vector<Vector<EdgeMark>> new_matrix;
-        Vector<Vector<bool>> new_has_edge;
+        MatrixType new_matrix;
+        HasEdgeType new_has_edge;
         new_matrix.resize(new_size);
         new_has_edge.resize(new_size);
 
