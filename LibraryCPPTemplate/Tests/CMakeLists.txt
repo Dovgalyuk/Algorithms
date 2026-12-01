@@ -24,3 +24,8 @@ add_executable(TestGraphCPPTemplate graph.cpp)
 target_include_directories(TestGraphCPPTemplate PUBLIC ..)
 add_test(TestGraphCPPTemplate TestGraphCPPTemplate)
 set_tests_properties(TestGraphCPPTemplate PROPERTIES TIMEOUT 10)
+
+add_executable(TestDSUCPPTemplate dsu.cpp)
+target_include_directories(TestDSUCPPTemplate PUBLIC ..)
+add_test(TestDSUCPPTemplate TestDSUCPPTemplate)
+set_tests_properties(TestDSUCPPTemplate PROPERTIES TIMEOUT 10)
