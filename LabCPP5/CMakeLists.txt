@@ -7,9 +7,15 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
+add_library(SplayLib STATIC splay_set.cpp)
+target_include_directories(SplayLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 add_executable(GenSplayData generator.cpp)
 add_executable(SplayTest test.cpp)
 add_executable(SplayBenchmark benchmark.cpp)
+
+target_link_libraries(SplayTest PRIVATE SplayLib)
+target_link_libraries(SplayBenchmark PRIVATE SplayLib)
 
 set(DATA "${CMAKE_CURRENT_BINARY_DIR}/data")
 file(MAKE_DIRECTORY "${DATA}")
