@@ -60,7 +60,7 @@ public:
     {
         if (this == &a) return *this;
 
-        while (first() != nullptr) erase_first();
+        clear();
 
         for (Item* item = a.head->nextItem; item != a.head; item = item->nextItem) {
             insert_after(last(), item->value);
@@ -72,9 +72,7 @@ public:
     // Destroys the list and frees the memory
     ~List()
     {
-        while (first() != nullptr) {
-            erase_first();
-        }
+        clear();
         delete head;
     }
 
@@ -143,6 +141,10 @@ public:
     }
 private:
     Item* head;
+
+    void clear() {
+        while (first() != nullptr) erase_first();
+    }
 };
 
 #endif
