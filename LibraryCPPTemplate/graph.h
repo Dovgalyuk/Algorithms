@@ -258,7 +258,7 @@ public:
 
         Graph graph;
 
-        for (size_t i = 0; i < vCount; i++) {
+        for (int i = 0; i < vCount; i++) {
             std::string name;
             V value{};
 
@@ -267,7 +267,7 @@ public:
             if (!graph.add_vertex(name,value)) return false;
         }
 
-        for (size_t i = 0; i < eCount; i++) {
+        for (int i = 0; i < eCount; i++) {
             std::string from, to;
             E value{};
 
