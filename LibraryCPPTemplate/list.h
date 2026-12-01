@@ -75,7 +75,7 @@ public:
     // Inserts new list item into the beginning
     Item* insert(Data data)
     {
-        return insert_after(nullptr, data);
+        return insert_after(&m_sentinel, data);
     }
 
     // Inserts new list item after the specified item
