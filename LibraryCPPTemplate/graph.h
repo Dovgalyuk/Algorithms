@@ -3,6 +3,7 @@
 #include <string>
 #include <cstddef>
 #include <stdexcept>
+#include <istream>
 
 #include "list.h"
 #include "vector.h"
@@ -246,6 +247,38 @@ public:
 
         return GraphIterator(v->getEdges().first());
     }
+
+    bool read(std::istream& input) {
+        size_t vCount = 0;
+        size_t eCount = 0;
+
+        if ( !(input >> vCount >> eCount) ) return false;
+
+        Graph graph;
+
+        for (size_t i = 0; i < vCount; i++) {
+            std::string name;
+            V value{};
+
+            if ( !(input >> name >> value) ) return false;
+
+            if (!graph.add_vertex(name,value)) return false;
+        }
+
+        for (size_t i = 0; i < eCount; i++) {
+            std::string from, to;
+            E value{};
+
+            if ( !(input >> from >> to >> value) ) return false;
+
+            if (!graph.add_edge(from,to,value)) return false;
+        }
+
+        vertices = graph.vertices;
+
+        return true;
+    }
+
 };
 
 #endif //GRAPH_TEMPLATE_H
