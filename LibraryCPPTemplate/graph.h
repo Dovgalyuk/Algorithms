@@ -2,9 +2,11 @@
 #define GRAPH_TEMPLATE_H
 #include <string>
 #include <cstddef>
+#include <stdexcept>
 
 #include "list.h"
 #include "vector.h"
+#include "iterator.h"
 
 template <typename E, typename V>
 class Graph {
@@ -83,6 +85,34 @@ private:
     }
 
 public:
+
+    struct Neighbor {
+        std::string to;
+        E value{};
+    };
+
+    class GraphIterator : public Iterator<Neighbor> {
+    private:
+        typename List<Edge>::Item* current;
+
+    public:
+        explicit GraphIterator(typename List<Edge>::Item* item) : current(item) {}
+
+        bool hasNext() const override {
+            return current != nullptr;
+        }
+
+        Neighbor next() override {
+            if (current == nullptr) throw std::out_of_range("no next neighboor");
+
+            Neighbor neighbor{current->data_ref().getTo(), current->data_ref().getValue()};
+
+            current = current->next();
+
+            return neighbor;
+        }
+    };
+
     Graph() = default;
 
     explicit Graph(std::size_t size) {
@@ -207,6 +237,14 @@ public:
         }
 
         return names;
+    }
+
+    GraphIterator neighboors(const std::string& name) {
+        Vertex* v = findVertex(name);
+
+        if (v == nullptr) return GraphIterator(nullptr);
+
+        return GraphIterator(v->getEdges().first());
     }
 };
 
