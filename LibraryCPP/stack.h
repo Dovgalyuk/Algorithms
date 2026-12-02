@@ -19,10 +19,10 @@ void stack_delete(Stack *stack);
 // Should be O(1) on average
 void stack_push(Stack *stack, Data data);
 
-// Retrieves the last element from the stack
+// Retrieves the last element from the stack. Throws std::underflow_error if empty.
 Data stack_get(const Stack *stack);
 
-// Removes the last element from the stack
+// Removes the last element from the stack if one exists.
 // Should be O(1)
 void stack_pop(Stack *stack);
 
