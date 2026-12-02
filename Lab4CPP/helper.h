@@ -3,7 +3,6 @@
 #define ALGORITHMS_HELPER_H
 
 #include <fstream>
-#include "graph.h"
 #include "kruskal.h"
 
 typedef Vector<std::string> Names;

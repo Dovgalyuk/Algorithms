@@ -31,10 +31,6 @@ public:
         Data& data_ref() {
             return value;
         }
-
-        const Data& data_ref() const {
-            return value;
-        }
     };
 
     // Creates new list

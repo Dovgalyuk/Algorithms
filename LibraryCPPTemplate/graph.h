@@ -64,10 +64,6 @@ private:
             return edges;
         }
 
-        const EdgeList& getEdges() const {
-            return edges;
-        }
-
         bool is_active() const {
             return active;
         }
