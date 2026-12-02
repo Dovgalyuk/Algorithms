@@ -18,47 +18,35 @@ struct DijkstraResult
 template <typename VertexMark, typename EdgeMark>
 DijkstraResult<VertexMark, EdgeMark> dijkstra(
     const Graph<VertexMark, EdgeMark>& graph,
-    const std::string& start,
-    const std::string& end)
+    size_t start,
+    size_t end)
 {
     DijkstraResult<VertexMark, EdgeMark> result;
     result.reachable = false;
 
-    graph.getVertexMark(start);
-    graph.getVertexMark(end);
+    size_t n = graph.vertexCount();
 
     if (start == end)
     {
         result.reachable = true;
         result.distance = EdgeMark();
         result.path.resize(1);
-        result.path.set(0, start);
+        result.path.set(0, graph.getVertexName(start));
         return result;
     }
-
-    Vector<std::string> names = graph.getVertexNames();
-    size_t n = names.size();
 
     Vector<EdgeMark> dist;
     dist.resize(n);
     for (size_t i = 0; i < n; ++i) dist.set(i, std::numeric_limits<EdgeMark>::max());
 
-    Vector<std::string> prev;
+    Vector<size_t> prev;
     prev.resize(n);
-    for (size_t i = 0; i < n; ++i) prev.set(i, "");
+    for (size_t i = 0; i < n; ++i) prev.set(i, n);
 
-    auto find_idx = [&](const std::string& name) {
-        for (size_t i = 0; i < n; ++i) {
-            if (names.get(i) == name) return i;
-        }
-        throw std::invalid_argument("Vertex not found in Dijkstra");
-    };
-
-    size_t start_idx = find_idx(start);
-    dist.set(start_idx, EdgeMark());
+    dist.set(start, EdgeMark());
 
     PriorityQueue<std::pair<EdgeMark, size_t>> pq;
-    pq.push(std::make_pair(EdgeMark(), start_idx));
+    pq.push(std::make_pair(EdgeMark(), start));
 
     while (!pq.empty())
     {
@@ -70,40 +58,36 @@ DijkstraResult<VertexMark, EdgeMark> dijkstra(
 
         if (d > dist.get(u)) continue;
 
-        std::string u_name = names.get(u);
-
-        for (auto it = graph.neighborsBegin(u_name); it != graph.neighborsEnd(u_name); ++it)
+        for (auto it = graph.neighborsBegin(u); it != graph.neighborsEnd(u); ++it)
         {
             size_t v = *it;
-            std::string v_name = names.get(v);
-            EdgeMark weight = graph.getEdgeMark(u_name, v_name);
-            EdgeMark new_dist = d + weight;
+            EdgeMark weight = graph.getEdgeMark(u, v);
+            EdgeMark newDist = d + weight;
 
-            if (new_dist < dist.get(v))
+            if (newDist < dist.get(v))
             {
-                dist.set(v, new_dist);
-                prev.set(v, u_name);
-                pq.push(std::make_pair(new_dist, v));
+                dist.set(v, newDist);
+                prev.set(v, u);
+                pq.push(std::make_pair(newDist, v));
             }
         }
     }
 
-    size_t end_idx = find_idx(end);
-    if (dist.get(end_idx) == std::numeric_limits<EdgeMark>::max()) return result;
+    if (dist.get(end) == std::numeric_limits<EdgeMark>::max()) return result;
 
     result.reachable = true;
-    result.distance = dist.get(end_idx);
+    result.distance = dist.get(end);
 
     Vector<std::string> path;
-    std::string current = end;
+    size_t current = end;
     while (current != start)
     {
         path.resize(path.size() + 1);
-        path.set(path.size() - 1, current);
-        current = prev.get(find_idx(current));
+        path.set(path.size() - 1, graph.getVertexName(current));
+        current = prev.get(current);
     }
     path.resize(path.size() + 1);
-    path.set(path.size() - 1, start);
+    path.set(path.size() - 1, graph.getVertexName(start));
 
     result.path.resize(path.size());
     for (size_t i = 0; i < path.size(); ++i)
@@ -132,11 +116,14 @@ int main(int argc, char* argv[])
     MyGraph graph;
     input >> graph;
 
-    std::string start, end;
-    input >> start >> end;
+    std::string startName, endName;
+    input >> startName >> endName;
 
     try
     {
+        size_t start = graph.findVertex(startName);
+        size_t end = graph.findVertex(endName);
+
         DijkstraResult<std::string, int> result = dijkstra(graph, start, end);
 
         if (result.reachable)
