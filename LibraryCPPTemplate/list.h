@@ -17,7 +17,6 @@ public:
         dummy->prev = dummy;
     }
 
-    // Конструктор копирования
     List(const List& other) {
         dummy = new Node<T>();
         dummy->next = dummy;
@@ -29,10 +28,8 @@ public:
         }
     }
 
-    // Оператор присваивания
     List& operator=(const List& other) {
         if (this != &other) {
-            // Очищаем текущий список
             Node<T>* cur = dummy->next;
             while (cur != dummy) {
                 Node<T>* next = cur->next;
