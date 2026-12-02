@@ -1,4 +1,4 @@
-﻿#include "../LibraryCPP/queue.h"
+﻿#include "queue.h"
 
 #include <algorithm>
 #include <cstdlib>
