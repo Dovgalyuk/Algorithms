@@ -69,21 +69,16 @@ bool test_task(const std::string& program) {
 
     {
         std::string input =
-            "4 10\n"
+            "4 5\n"
             "A 0\n"
             "B 0\n"
             "C 0\n"
             "D 0\n"
             "A B 5\n"
-            "B A 5\n"
             "A C 3\n"
-            "C A 3\n"
             "B C 2\n"
-            "C B 2\n"
             "B D 7\n"
-            "D B 7\n"
             "C D 4\n"
-            "D C 4\n"
             "A\n";
 
         std::string expected =
@@ -96,17 +91,14 @@ bool test_task(const std::string& program) {
 
     {
         std::string input =
-            "4 6\n"
+            "4 3\n"
             "A 0\n"
             "B 0\n"
             "C 0\n"
             "D 0\n"
             "A B 4\n"
-            "B A 4\n"
             "B C 2\n"
-            "C B 2\n"
             "C D 6\n"
-            "D C 6\n"
             "A\n";
 
         std::string expected =
@@ -119,16 +111,13 @@ bool test_task(const std::string& program) {
 
     {
         std::string input =
-            "3 6\n"
+            "3 3\n"
             "A 0\n"
             "B 0\n"
             "C 0\n"
             "A B -5\n"
-            "B A -5\n"
             "A C 4\n"
-            "C A 4\n"
             "B C 0\n"
-            "C B 0\n"
             "A\n";
 
         std::string expected =
@@ -151,21 +140,16 @@ bool test_task(const std::string& program) {
 
     {
         std::string input =
-            "4 10\n"
+            "4 5\n"
             "A 0\n"
             "B 0\n"
             "C 0\n"
             "D 0\n"
             "A B 5\n"
-            "B A 5\n"
             "A C 3\n"
-            "C A 3\n"
             "B C 2\n"
-            "C B 2\n"
             "B D 7\n"
-            "D B 7\n"
             "C D 4\n"
-            "D C 4\n"
             "D\n";
 
         std::string expected =
@@ -174,6 +158,24 @@ bool test_task(const std::string& program) {
             "C A 3\n";
 
         run_test(program, "Test 5: another start", input, expected, passed, failed);
+    }
+
+    {
+        std::string input =
+            "3 3\n"
+            "Moscow 0\n"
+            "Novgorod 0\n"
+            "Pskov 0\n"
+            "Moscow Novgorod 5\n"
+            "Moscow Pskov 10\n"
+            "Novgorod Pskov 3\n"
+            "Moscow\n";
+
+        std::string expected =
+            "Moscow Novgorod 5\n"
+            "Novgorod Pskov 3\n";
+
+        run_test(program, "Test 6: string names", input, expected, passed, failed);
     }
 
     std::cout << "Tests passed: " << passed << '\n';

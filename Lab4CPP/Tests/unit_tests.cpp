@@ -3,7 +3,7 @@
 #include <string>
 #include "task.h"
 
-bool check_edge(const PrimEdge& edge, const std::string& from, const std::string& to, int weight) {
+bool check_edge(const PrimEdge& edge, size_t from, size_t to, int weight) {
     return edge.from == from && edge.to == to && edge.weight == weight;
 }
 
@@ -11,20 +11,20 @@ int main() {
     int passed = 0, failed = 0;
 
     {
-        Graph<bool, int> graph;
+        GraphPrim graph;
 
-        graph.add_vertex("A", false);
-        graph.add_vertex("B", false);
+        graph.add_vertex(0, false);
+        graph.add_vertex(1, false);
 
-        graph.add_edge("A", "B", 5);
-        graph.add_edge("B", "A", 5);
+        graph.add_edge(0, 1, 5);
+        graph.add_edge(1, 0, 5);
 
-        Vector<PrimEdge> result = solve(graph, "A");
+        VectorPrim result = solve(graph, 0);
 
         bool is_ok = false;
 
         if (result.size() == 1 &&
-            check_edge(result.get(0), "A", "B", 5)) {
+            check_edge(result.get(0), 0, 1, 5)) {
             is_ok = true;
         }
 
@@ -38,26 +38,26 @@ int main() {
     }
 
     {
-        Graph<bool, int> graph;
+        GraphPrim graph;
 
-        graph.add_vertex("A", false);
-        graph.add_vertex("B", false);
-        graph.add_vertex("C", false);
+        graph.add_vertex(0, false);
+        graph.add_vertex(1, false);
+        graph.add_vertex(2, false);
 
-        graph.add_edge("A", "B", 5);
-        graph.add_edge("B", "A", 5);
-        graph.add_edge("A", "C", 3);
-        graph.add_edge("C", "A", 3);
-        graph.add_edge("B", "C", 2);
-        graph.add_edge("C", "B", 2);
+        graph.add_edge(0, 1, 5);
+        graph.add_edge(1, 0, 5);
+        graph.add_edge(0, 2, 3);
+        graph.add_edge(2, 0, 3);
+        graph.add_edge(1, 2, 2);
+        graph.add_edge(2, 1, 2);
 
-        Vector<PrimEdge> result = solve(graph, "A");
+        VectorPrim result = solve(graph, 0);
 
         bool is_ok = false;
 
         if (result.size() == 2 &&
-            check_edge(result.get(0), "A", "C", 3) &&
-            check_edge(result.get(1), "C", "B", 2)) {
+            check_edge(result.get(0), 0, 2, 3) &&
+            check_edge(result.get(1), 2, 1, 2)) {
             is_ok = true;
         }
 
@@ -71,39 +71,39 @@ int main() {
     }
 
     {
-        Graph<bool, int> graph;
+        GraphPrim graph;
 
-        graph.add_vertex("A", false);
-        graph.add_vertex("B", false);
-        graph.add_vertex("C", false);
-        graph.add_vertex("D", false);
+        graph.add_vertex(0, false);
+        graph.add_vertex(1, false);
+        graph.add_vertex(2, false);
+        graph.add_vertex(3, false);
 
-        graph.add_edge("A", "B", 5);
-        graph.add_edge("B", "A", 5);
-        graph.add_edge("A", "C", 3);
-        graph.add_edge("C", "A", 3);
-        graph.add_edge("B", "C", 2);
-        graph.add_edge("C", "B", 2);
-        graph.add_edge("B", "D", 7);
-        graph.add_edge("D", "B", 7);
-        graph.add_edge("C", "D", 4);
-        graph.add_edge("D", "C", 4);
+        graph.add_edge(0, 1, 5);
+        graph.add_edge(1, 0, 5);
+        graph.add_edge(0, 2, 3);
+        graph.add_edge(2, 0, 3);
+        graph.add_edge(1, 2, 2);
+        graph.add_edge(2, 1, 2);
+        graph.add_edge(1, 3, 7);
+        graph.add_edge(3, 1, 7);
+        graph.add_edge(2, 3, 4);
+        graph.add_edge(3, 2, 4);
 
-        Vector<PrimEdge> result = solve(graph, "A");
+        VectorPrim result = solve(graph, 0);
 
         bool is_ok = false;
 
         if (result.size() == 3 &&
-            check_edge(result.get(0), "A", "C", 3) &&
-            check_edge(result.get(1), "C", "B", 2) &&
-            check_edge(result.get(2), "C", "D", 4)) {
+            check_edge(result.get(0), 0, 2, 3) &&
+            check_edge(result.get(1), 2, 1, 2) &&
+            check_edge(result.get(2), 2, 3, 4)) {
             is_ok = true;
         }
 
-        if (!graph.get_vertex_value("A") ||
-            !graph.get_vertex_value("B") ||
-            !graph.get_vertex_value("C") ||
-            !graph.get_vertex_value("D")) {
+        if (!graph.get_vertex_value(0) ||
+            !graph.get_vertex_value(1) ||
+            !graph.get_vertex_value(2) ||
+            !graph.get_vertex_value(3)) {
             is_ok = false;
         }
 
@@ -117,14 +117,14 @@ int main() {
     }
 
     {
-        Graph<bool, int> graph;
+        GraphPrim graph;
 
-        graph.add_vertex("A", false);
+        graph.add_vertex(0, false);
 
-        Vector<PrimEdge> result = solve(graph, "A");
+        VectorPrim result = solve(graph, 0);
 
         if (result.size() == 0 &&
-            graph.get_vertex_value("A")) {
+            graph.get_vertex_value(0)) {
             std::cout << "Test 4 solve passed\n";
             passed++;
         } else {
@@ -134,22 +134,22 @@ int main() {
     }
 
     {
-        Graph<bool, int> graph;
+        GraphPrim graph;
 
-        graph.add_vertex("A", false);
-        graph.add_vertex("B", false);
-        graph.add_vertex("C", false);
+        graph.add_vertex(0, false);
+        graph.add_vertex(1, false);
+        graph.add_vertex(2, false);
 
-        graph.add_edge("A", "B", 5);
-        graph.add_edge("B", "A", 5);
+        graph.add_edge(0, 1, 5);
+        graph.add_edge(1, 0, 5);
 
-        Vector<PrimEdge> result = solve(graph, "A");
+        VectorPrim result = solve(graph, 0);
 
         bool is_ok = false;
 
         if (result.size() == 1 &&
-            check_edge(result.get(0), "A", "B", 5) &&
-            !graph.get_vertex_value("C")) {
+            check_edge(result.get(0), 0, 1, 5) &&
+            !graph.get_vertex_value(2)) {
             is_ok = true;
         }
 
@@ -163,26 +163,26 @@ int main() {
     }
 
     {
-        Graph<bool, int> graph;
+        GraphPrim graph;
 
-        graph.add_vertex("A", false);
-        graph.add_vertex("B", false);
-        graph.add_vertex("C", false);
+        graph.add_vertex(0, false);
+        graph.add_vertex(1, false);
+        graph.add_vertex(2, false);
 
-        graph.add_edge("A", "B", -5);
-        graph.add_edge("B", "A", -5);
-        graph.add_edge("A", "C", 4);
-        graph.add_edge("C", "A", 4);
-        graph.add_edge("B", "C", 0);
-        graph.add_edge("C", "B", 0);
+        graph.add_edge(0, 1, -5);
+        graph.add_edge(1, 0, -5);
+        graph.add_edge(0, 2, 4);
+        graph.add_edge(2, 0, 4);
+        graph.add_edge(1, 2, 0);
+        graph.add_edge(2, 1, 0);
 
-        Vector<PrimEdge> result = solve(graph, "A");
+        VectorPrim result = solve(graph, 0);
 
         bool is_ok = false;
 
         if (result.size() == 2 &&
-            check_edge(result.get(0), "A", "B", -5) &&
-            check_edge(result.get(1), "B", "C", 0)) {
+            check_edge(result.get(0), 0, 1, -5) &&
+            check_edge(result.get(1), 1, 2, 0)) {
             is_ok = true;
         }
 
@@ -196,27 +196,27 @@ int main() {
     }
 
     {
-        Graph<bool, int> graph;
+        GraphPrim graph;
 
-        graph.add_vertex("A", false);
-        graph.add_vertex("B", false);
-        graph.add_vertex("C", false);
+        graph.add_vertex(0, false);
+        graph.add_vertex(1, false);
+        graph.add_vertex(2, false);
 
-        graph.add_edge("A", "B", 1);
-        graph.add_edge("B", "A", 1);
-        graph.add_edge("A", "C", 1);
-        graph.add_edge("C", "A", 1);
-        graph.add_edge("B", "C", 1);
-        graph.add_edge("C", "B", 1);
+        graph.add_edge(0, 1, 1);
+        graph.add_edge(1, 0, 1);
+        graph.add_edge(0, 2, 1);
+        graph.add_edge(2, 0, 1);
+        graph.add_edge(1, 2, 1);
+        graph.add_edge(2, 1, 1);
 
-        Vector<PrimEdge> result = solve(graph, "A");
+        VectorPrim result = solve(graph, 0);
 
         if (result.size() == 2 &&
             result.get(0).weight == 1 &&
             result.get(1).weight == 1 &&
-            graph.get_vertex_value("A") &&
-            graph.get_vertex_value("B") &&
-            graph.get_vertex_value("C")) {
+            graph.get_vertex_value(0) &&
+            graph.get_vertex_value(1) &&
+            graph.get_vertex_value(2)) {
             std::cout << "Test 7 solve passed\n";
             passed++;
         } else {
@@ -226,16 +226,21 @@ int main() {
     }
 
     {
-        Vector<PrimEdge> result;
+        VectorPrim result;
+        VectorString names;
+
+        names.set(0, "A");
+        names.set(1, "B");
+        names.set(2, "C");
 
         PrimEdge first;
-        first.from = "A";
-        first.to = "C";
+        first.from = 0;
+        first.to = 2;
         first.weight = 3;
 
         PrimEdge second;
-        second.from = "C";
-        second.to = "B";
+        second.from = 2;
+        second.to = 1;
         second.weight = 2;
 
         result.set(0, first);
@@ -243,7 +248,7 @@ int main() {
 
         std::ostringstream output;
 
-        writer(result, output);
+        writer(result, names, output);
 
         std::string expected =
             "A C 3\n"
@@ -259,11 +264,12 @@ int main() {
     }
 
     {
-        Vector<PrimEdge> result;
+        VectorPrim result;
+        VectorString names;
 
         std::ostringstream output;
 
-        writer(result, output);
+        writer(result, names, output);
 
         if (output.str().empty()) {
             std::cout << "Test 9 writer passed\n";

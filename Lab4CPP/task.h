@@ -6,8 +6,8 @@
 #include "vector.h"
 
 struct PrimEdge {
-    std::string from;
-    std::string to;
+    size_t from;
+    size_t to;
     int weight;
 
     bool operator<(const PrimEdge& other) const {
@@ -15,8 +15,15 @@ struct PrimEdge {
     }
 };
 
-Vector<PrimEdge> solve(Graph<bool, int>& graph, const std::string& start);
+using GraphPrim = Graph<bool, int>;
+using VectorPrim = Vector<PrimEdge>;
+using VectorString = Vector<std::string>;
 
-void writer(const Vector<PrimEdge>& result, std::ostream& output);
+int find_id(const VectorString& names, const std::string& name);
+
+VectorPrim solve(GraphPrim& graph, size_t start);
+
+void reader(GraphPrim& graph, VectorString& names, std::istream& input);
+void writer(const VectorPrim& result, const VectorString& names, std::ostream& output);
 
 #endif //ALGORITHMS_TASK_H

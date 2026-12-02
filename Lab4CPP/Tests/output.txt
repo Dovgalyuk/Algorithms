@@ -1,3 +1,2 @@
-D C 4
-C B 2
-C A 3
+Moscow Novgorod 5
+Novgorod Pskov 3

@@ -8,76 +8,76 @@ int main()
 {
     MyGraph *graph = new MyGraph();
 
-    if (!graph->add_vertex("A", 10) ||
-        !graph->add_vertex("B", 20) ||
-        !graph->add_vertex("C", 30) ||
-        !graph->add_vertex("D", 40))
+    if (!graph->add_vertex(0, 10) ||
+        !graph->add_vertex(1, 20) ||
+        !graph->add_vertex(2, 30) ||
+        !graph->add_vertex(3, 40))
     {
         std::cout << "Vertex insertion error\n";
         return 1;
     }
 
-    if (graph->add_vertex("A", 50))
+    if (graph->add_vertex(0, 50))
     {
         std::cout << "Duplicate vertex error\n";
         return 1;
     }
 
-    if (!graph->add_edge("A", "B", 5) ||
-        !graph->add_edge("A", "C", 3) ||
-        !graph->add_edge("B", "C", 2) ||
-        !graph->add_edge("C", "D", 4))
+    if (!graph->add_edge(0, 1, 5) ||
+        !graph->add_edge(0, 2, 3) ||
+        !graph->add_edge(1, 2, 2) ||
+        !graph->add_edge(2, 3, 4))
     {
         std::cout << "Edge insertion error\n";
         return 1;
     }
 
-    if (graph->add_edge("A", "B", 10))
+    if (graph->add_edge(0, 1, 10))
     {
         std::cout << "Duplicate edge error\n";
         return 1;
     }
 
-    if (graph->add_edge("A", "E", 10))
+    if (graph->add_edge(0, 4, 10))
     {
         std::cout << "Invalid vertex error\n";
         return 1;
     }
 
-    if (!graph->edge_exists("A", "B") ||
-        !graph->edge_exists("A", "C"))
+    if (!graph->edge_exists(0, 1) ||
+        !graph->edge_exists(0, 2))
     {
         std::cout << "Edge existence error\n";
         return 1;
     }
 
-    if (graph->edge_exists("B", "A"))
+    if (graph->edge_exists(1, 0))
     {
         std::cout << "Directed graph error\n";
         return 1;
     }
 
-    if (graph->get_vertex_value("A") != 10)
+    if (graph->get_vertex_value(0) != 10)
     {
         std::cout << "Vertex value error\n";
         return 1;
     }
 
-    if (!graph->set_vertex_value("A", 100) ||
-        graph->get_vertex_value("A") != 100)
+    if (!graph->set_vertex_value(0, 100) ||
+        graph->get_vertex_value(0) != 100)
     {
         std::cout << "Vertex value assignment error\n";
         return 1;
     }
 
-    if (graph->get_edge_value("A", "B") != 5)
+    if (graph->get_edge_value(0, 1) != 5)
     {
         std::cout << "Edge value error\n";
         return 1;
     }
 
-    if (!graph->set_edge_value("A", "B", 15) ||
-        graph->get_edge_value("A", "B") != 15)
+    if (!graph->set_edge_value(0, 1, 15) ||
+        graph->get_edge_value(0, 1) != 15)
     {
         std::cout << "Edge value assignment error\n";
         return 1;
@@ -105,7 +105,7 @@ int main()
                   << values.get(i) << "\n";
     }
 
-    MyGraph::Iterator it = graph->neighbors("A");
+    MyGraph::Iterator it = graph->neighbors(0);
 
     bool found_b = false;
     bool found_c = false;
@@ -115,12 +115,12 @@ int main()
     {
         MyGraph::Edge edge = it.next();
 
-        if (edge.v_name == "B" && edge.value == 15)
+        if (edge.id == 1 && edge.value == 15)
         {
             found_b = true;
         }
 
-        if (edge.v_name == "C" && edge.value == 3)
+        if (edge.id == 2 && edge.value == 3)
         {
             found_c = true;
         }
@@ -128,7 +128,7 @@ int main()
         count++;
 
         std::cout << "Neighbor: "
-                  << edge.v_name << " "
+                  << edge.id << " "
                   << edge.value << "\n";
     }
 
@@ -138,7 +138,7 @@ int main()
         return 1;
     }
 
-    MyGraph::Iterator empty_it = graph->neighbors("D");
+    MyGraph::Iterator empty_it = graph->neighbors(3);
 
     if (empty_it.has_next())
     {
@@ -150,18 +150,18 @@ int main()
 
     MyGraph copy(*graph);
 
-    if (!copy.edge_exists("A", "B") ||
-        copy.get_vertex_value("A") != 100)
+    if (!copy.edge_exists(0, 1) ||
+        copy.get_vertex_value(0) != 100)
     {
         std::cout << "Graph copy error\n";
         return 1;
     }
 
-    copy.set_vertex_value("A", 200);
-    copy.remove_edge("A", "B");
+    copy.set_vertex_value(0, 200);
+    copy.remove_edge(0, 1);
 
-    if (graph->get_vertex_value("A") != 100 ||
-        !graph->edge_exists("A", "B"))
+    if (graph->get_vertex_value(0) != 100 ||
+        !graph->edge_exists(0, 1))
     {
         std::cout << "Graph deep copy error\n";
         return 1;
@@ -170,36 +170,36 @@ int main()
     MyGraph assigned;
     assigned = *graph;
 
-    assigned.set_edge_value("A", "B", 50);
+    assigned.set_edge_value(0, 1, 50);
 
-    if (graph->get_edge_value("A", "B") != 15)
+    if (graph->get_edge_value(0, 1) != 15)
     {
         std::cout << "Graph assignment error\n";
         return 1;
     }
 
-    if (!graph->remove_edge("A", "B") ||
-        graph->edge_exists("A", "B"))
+    if (!graph->remove_edge(0, 1) ||
+        graph->edge_exists(0, 1))
     {
         std::cout << "Edge removal error\n";
         return 1;
     }
 
-    if (graph->remove_edge("A", "B"))
+    if (graph->remove_edge(0, 1))
     {
         std::cout << "Invalid edge removal\n";
         return 1;
     }
 
-    if (!graph->remove_vertex("C"))
+    if (!graph->remove_vertex(2))
     {
         std::cout << "Vertex removal error\n";
         return 1;
     }
 
-    if (graph->edge_exists("A", "C") ||
-        graph->edge_exists("B", "C") ||
-        graph->edge_exists("C", "D"))
+    if (graph->edge_exists(0, 2) ||
+        graph->edge_exists(1, 2) ||
+        graph->edge_exists(2, 3))
     {
         std::cout << "Incident edge removal error\n";
         return 1;
@@ -211,7 +211,7 @@ int main()
         return 1;
     }
 
-    if (graph->remove_vertex("C"))
+    if (graph->remove_vertex(2))
     {
         std::cout << "Invalid vertex removal\n";
         return 1;
@@ -222,7 +222,7 @@ int main()
     MyGraph numbered(5);
 
     if (numbered.get_vertex_values().size() != 5 ||
-        !numbered.add_edge("0", "4", 10))
+        !numbered.add_edge(0, 4, 10))
     {
         std::cout << "Count constructor error\n";
         return 1;
@@ -231,7 +231,7 @@ int main()
     MyGraph grid(3, 4);
 
     if (grid.get_vertex_values().size() != 12 ||
-        !grid.add_edge("0,0", "2,3", 5))
+        !grid.add_edge(0, 11, 5))
     {
         std::cout << "Grid constructor error\n";
         return 1;
@@ -241,23 +241,23 @@ int main()
 
     std::istringstream input(
         "3 2\n"
-        "A 10\n"
-        "B 20\n"
-        "C 30\n"
-        "A B 5\n"
-        "B C 7\n"
+        "0 10\n"
+        "1 20\n"
+        "2 30\n"
+        "0 1 5\n"
+        "1 2 7\n"
     );
 
     input_graph.reader(input);
 
     if (input_graph.get_vertex_values().size() != 3 ||
-        input_graph.get_vertex_value("A") != 10 ||
-        input_graph.get_vertex_value("B") != 20 ||
-        input_graph.get_vertex_value("C") != 30 ||
-        !input_graph.edge_exists("A", "B") ||
-        !input_graph.edge_exists("B", "C") ||
-        input_graph.get_edge_value("A", "B") != 5 ||
-        input_graph.get_edge_value("B", "C") != 7)
+        input_graph.get_vertex_value(0) != 10 ||
+        input_graph.get_vertex_value(1) != 20 ||
+        input_graph.get_vertex_value(2) != 30 ||
+        !input_graph.edge_exists(0, 1) ||
+        !input_graph.edge_exists(1, 2) ||
+        input_graph.get_edge_value(0, 1) != 5 ||
+        input_graph.get_edge_value(1, 2) != 7)
     {
         std::cout << "Graph reader error\n";
         return 1;

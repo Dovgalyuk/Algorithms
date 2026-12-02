@@ -1,20 +1,31 @@
+#include <string>
 #include "task.h"
 #include "priorityQueue.h"
 #include <ostream>
 
-void add_neighbors(Graph<bool, int>& graph,
+int find_id(const VectorString& names, const std::string& name) {
+    for (size_t i = 0; i < names.size(); i++) {
+        if (names.get(i) == name) {
+            return static_cast<int>(i);
+        }
+    }
+
+    return -1;
+}
+
+void add_neighbors(GraphPrim& graph,
                    PriorityQueue<PrimEdge>& queue,
-                   const std::string& name) {
-    Graph<bool, int>::Iterator it = graph.neighbors(name);
+                   const size_t id) {
+    GraphPrim::Iterator it = graph.neighbors(id);
 
     while (it.has_next()) {
-        Graph<bool, int>::Edge edge = it.next();
+        GraphPrim::Edge edge = it.next();
 
-        if (!graph.get_vertex_value(edge.v_name)) {
-            PrimEdge candidate;
+        if (!graph.get_vertex_value(edge.id)) {
+            PrimEdge candidate{};
 
-            candidate.from = name;
-            candidate.to = edge.v_name;
+            candidate.from = id;
+            candidate.to = edge.id;
             candidate.weight = edge.value;
 
             queue.insert(candidate);
@@ -22,9 +33,9 @@ void add_neighbors(Graph<bool, int>& graph,
     }
 }
 
-Vector<PrimEdge> solve(Graph<bool, int>& graph, const std::string& start) {
+VectorPrim solve(GraphPrim& graph, const size_t start) {
     PriorityQueue<PrimEdge> queue;
-    Vector<PrimEdge> result;
+    VectorPrim result;
 
     graph.set_vertex_value(start, true);
 
@@ -47,10 +58,43 @@ Vector<PrimEdge> solve(Graph<bool, int>& graph, const std::string& start) {
     return result;
 }
 
-void writer(const Vector<PrimEdge>& result, std::ostream& output) {
+void reader(GraphPrim& graph, VectorString& names, std::istream& input) {
+    size_t v_count;
+    size_t e_count;
+
+    input >> v_count >> e_count;
+
+    for (size_t i = 0; i < v_count; i++) {
+        std::string name;
+        bool value;
+
+        input >> name >> value;
+
+        names.set(i, name);
+        graph.add_vertex(i, value);
+    }
+
+    for (size_t i = 0; i < e_count; i++) {
+        std::string first;
+        std::string second;
+        int weight;
+
+        input >> first >> second >> weight;
+
+        int from = find_id(names, first);
+        int to = find_id(names, second);
+
+        if (from != -1 && to != -1) {
+            graph.add_edge(from, to, weight);
+            graph.add_edge(to, from, weight);
+        }
+    }
+}
+
+void writer(const VectorPrim& result, const VectorString& names, std::ostream& output) {
     for (size_t i = 0; i < result.size(); i++) {
         PrimEdge edge = result.get(i);
 
-        output << edge.from << " " << edge.to << " " << edge.weight << '\n';
+        output << names.get(edge.from) << " " << names.get(edge.to) << " " << edge.weight << '\n';
     }
 }

@@ -1,7 +1,6 @@
 #ifndef ALGORITHMS_GRAPH_H
 #define ALGORITHMS_GRAPH_H
 
-#include <string>
 #include <istream>
 #include "vector.h"
 #include "list.h"
@@ -10,12 +9,12 @@ template <typename VType, typename EType>
 class Graph {
 public:
     struct Edge {
-        std::string v_name;
+        size_t id;
         EType value;
     };
 private:
     struct Vertex {
-        std::string name;
+        size_t id;
         VType value;
         List<Edge> edges;
     };
@@ -53,11 +52,11 @@ public:
 private:
     List<Vertex> vertices;
 
-    Vertex* find_vertex(const std::string& nameVertex) {
+    Vertex* find_vertex(const size_t id) {
         VertexItem* item = vertices.first();
 
         while (item != nullptr) {
-            if (item->data().name == nameVertex) {
+            if (item->data().id == id) {
                 return &item->data();
             }
 
@@ -67,7 +66,7 @@ private:
         return nullptr;
     }
 
-    Edge* find_edge(const std::string& first_vert, const std::string& second_vert) {
+    Edge* find_edge(const size_t first_vert, const size_t second_vert) {
         Vertex* vert = find_vertex(first_vert);
 
         if (vert == nullptr) {
@@ -77,7 +76,7 @@ private:
         EdgeItem* item = vert->edges.first();
 
         while (item != nullptr) {
-            if (item->data().v_name == second_vert) {
+            if (item->data().id == second_vert) {
                 return &item->data();
             }
 
@@ -90,8 +89,7 @@ public:
     Graph(size_t count = 0) {
         for (size_t i = 0; i < count; i++) {
             Vertex vert;
-
-            vert.name = std::to_string(i);
+            vert.id = i;
             vert.value = VType();
 
             vertices.insert_after(vertices.last(), vert);
@@ -102,8 +100,7 @@ public:
         for (size_t i = 0; i < rows; i++) {
             for (size_t j = 0; j < cols; j++) {
                 Vertex vert;
-
-                vert.name = std::to_string(i) + "," + std::to_string(j);
+                vert.id = i * cols + j;
                 vert.value = VType();
 
                 vertices.insert_after(vertices.last(), vert);
@@ -111,13 +108,13 @@ public:
         }
     }
 
-    bool add_vertex(const std::string& name, VType value = VType()) {
-        if (find_vertex(name) != nullptr) {
+    bool add_vertex(const size_t id, VType value = VType()) {
+        if (find_vertex(id) != nullptr) {
             return false;
         }
 
         Vertex vert;
-        vert.name = name;
+        vert.id = id;
         vert.value = value;
 
         vertices.insert_after(vertices.last(), vert);
@@ -125,7 +122,7 @@ public:
         return true;
     }
 
-    bool add_edge(const std::string& first_vert, const std::string& second_vert, EType value) {
+    bool add_edge(const size_t first_vert, const size_t second_vert, EType value) {
         Vertex* first = find_vertex(first_vert);
         Vertex* second = find_vertex(second_vert);
 
@@ -138,7 +135,7 @@ public:
         }
 
         Edge edge;
-        edge.v_name = second_vert;
+        edge.id = second_vert;
         edge.value = value;
 
         first->edges.insert(edge);
@@ -146,12 +143,12 @@ public:
         return true;
     }
 
-    bool edge_exists(const std::string& first_vert, const std::string& second_vert) {
+    bool edge_exists(const size_t first_vert, const size_t second_vert) {
         return find_edge(first_vert, second_vert) != nullptr;
     }
 
-    VType get_vertex_value(const std::string& name) {
-        Vertex* vert = find_vertex(name);
+    VType get_vertex_value(const size_t id) {
+        Vertex* vert = find_vertex(id);
         if (vert != nullptr) {
             return vert->value;
         }
@@ -159,8 +156,8 @@ public:
         return VType();
     }
 
-    bool set_vertex_value(const std::string& name, VType new_value) {
-        Vertex* vert = find_vertex(name);
+    bool set_vertex_value(const size_t id, VType new_value) {
+        Vertex* vert = find_vertex(id);
 
         if (vert != nullptr) {
             vert->value = new_value;
@@ -170,7 +167,7 @@ public:
         return false;
     }
 
-    EType get_edge_value(const std::string& first_vert, const std::string& second_vert) {
+    EType get_edge_value(const size_t first_vert, const size_t second_vert) {
         Edge* edge = find_edge(first_vert, second_vert);
 
         if (edge != nullptr) {
@@ -180,7 +177,7 @@ public:
         return EType();
     }
 
-    bool set_edge_value(const std::string& first_vert, const std::string& second_vert, EType new_value) {
+    bool set_edge_value(const size_t first_vert, const size_t second_vert, EType new_value) {
         Edge* edge = find_edge(first_vert, second_vert);
 
         if (edge != nullptr) {
@@ -206,7 +203,7 @@ public:
         return values;
     }
 
-    bool remove_edge(const std::string& first_vert, const std::string& second_vert) {
+    bool remove_edge(const size_t first_vert, const size_t second_vert) {
         Vertex* vert = find_vertex(first_vert);
 
         if (vert == nullptr) {
@@ -217,7 +214,7 @@ public:
         EdgeItem* prev = nullptr;
 
         while (current != nullptr) {
-            if (current->data().v_name == second_vert) {
+            if (current->data().id == second_vert) {
                 vert->edges.erase_next(prev);
 
                 return true;
@@ -230,12 +227,12 @@ public:
         return false;
     }
 
-    bool remove_vertex(const std::string& name) {
-        if (find_vertex(name) != nullptr) {
+    bool remove_vertex(const size_t id) {
+        if (find_vertex(id) != nullptr) {
             VertexItem* current = vertices.first();
 
             while (current != nullptr) {
-                remove_edge(current->data().name, name);
+                remove_edge(current->data().id, id);
 
                 current = current->next();
             }
@@ -244,7 +241,7 @@ public:
             VertexItem* prev = nullptr;
 
             while (current != nullptr) {
-                if (current->data().name == name) {
+                if (current->data().id == id) {
                     vertices.erase_next(prev);
 
                     return true;
@@ -258,8 +255,8 @@ public:
         return false;
     }
 
-    Iterator neighbors(const std::string& name) {
-        Vertex* vert = find_vertex(name);
+    Iterator neighbors(const size_t id) {
+        Vertex* vert = find_vertex(id);
 
         if (vert == nullptr) {
             return Iterator();
@@ -275,17 +272,17 @@ public:
         input >> v_count >> e_count;
 
         for (size_t i = 0; i < v_count; i++) {
-            std::string name;
+            size_t id;
             VType value;
 
-            input >> name >> value;
+            input >> id >> value;
 
-            add_vertex(name, value);
+            add_vertex(id, value);
         }
 
         for (size_t i = 0; i < e_count; i++) {
-            std::string first;
-            std::string second;
+            size_t first;
+            size_t second;
             EType value;
 
             input >> first >> second >> value;
