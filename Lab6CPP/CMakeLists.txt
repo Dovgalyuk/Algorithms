@@ -1,11 +1,12 @@
 add_library(Lab6Lib STATIC brute_force.cpp dp_solver.cpp parser.cpp)
 target_include_directories(Lab6Lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-add_executable(TestBruteForce test_brute.cpp)
-target_link_libraries(TestBruteForce Lab6Lib)
+add_executable(TestBruteForce test_main.cpp brute_force.cpp parser.cpp)
+target_compile_definitions(TestBruteForce PRIVATE TEST_BRUTE)
+target_include_directories(TestBruteForce PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-add_executable(TestDP test_dp.cpp)
-target_link_libraries(TestDP Lab6Lib)
+add_executable(TestDP test_main.cpp brute_force.cpp dp_solver.cpp parser.cpp)
+target_include_directories(TestDP PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_executable(Lab6Bench benchmark.cpp)
 target_link_libraries(Lab6Bench Lab6Lib)
