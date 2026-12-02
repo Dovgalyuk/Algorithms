@@ -2,8 +2,9 @@
 #include <fstream>
 #include <string>
 #include <unordered_map>
-#include <unordered_set>
+#include <vector>
 #include <climits>
+#include <limits>
 #include <algorithm>
 #include "graph.h"
 
@@ -16,24 +17,35 @@ struct FlowEdge
 };
 
 typedef Graph<int, FlowEdge> FlowGraph;
-typedef unordered_map<string, string> ParentMap;
-typedef unordered_set<string> VisitedSet;
 
-int dfs(FlowGraph &graph, const string &u, const string &sink,
-        int pushed, ParentMap &parent,
-        VisitedSet &visited)
+constexpr size_t INVALID_VERTEX = numeric_limits<size_t>::max();
+
+size_t get_or_add_vertex(FlowGraph &graph, unordered_map<string, size_t> &name_to_id, const string &name)
+{
+    auto it = name_to_id.find(name);
+    if (it != name_to_id.end())
+        return it->second;
+
+    size_t id = graph.add_vertex();
+    name_to_id.emplace(name, id);
+    return id;
+}
+
+int dfs(FlowGraph &graph, size_t u, size_t sink,
+        int pushed, vector<size_t> &parent,
+        vector<char> &visited)
 {
     if (u == sink)
         return pushed;
 
-    visited.insert(u);
+    visited[u] = 1;
 
     for (auto it = graph.get_neighbors(u); it.has_next(); ++it)
     {
-        const string &v = it.to();
+        size_t v = it.to();
         int residual = it.data().capacity - it.data().flow;
 
-        if (residual > 0 && visited.find(v) == visited.end())
+        if (residual > 0 && !visited[v])
         {
             parent[v] = u;
             int result = dfs(graph, v, sink, min(pushed, residual), parent, visited);
@@ -45,26 +57,27 @@ int dfs(FlowGraph &graph, const string &u, const string &sink,
     return 0;
 }
 
-int ford_fulkerson(FlowGraph &graph, const string &source, const string &sink)
+int ford_fulkerson(FlowGraph &graph, size_t source, size_t sink)
 {
     if (!graph.has_vertex(source) || !graph.has_vertex(sink) || source == sink)
         return 0;
 
+    size_t n = graph.vertex_count();
     int max_flow = 0;
-    ParentMap parent;
-    VisitedSet visited;
+    vector<size_t> parent(n, INVALID_VERTEX);
+    vector<char> visited(n, 0);
     int bottleneck;
 
     do
     {
-        parent.clear();
-        visited.clear();
+        fill(parent.begin(), parent.end(), INVALID_VERTEX);
+        fill(visited.begin(), visited.end(), 0);
         bottleneck = dfs(graph, source, sink, INT_MAX, parent, visited);
         max_flow += bottleneck;
-        string cur = sink;
+        size_t cur = sink;
         while (bottleneck > 0 && cur != source)
         {
-            string p = parent[cur];
+            size_t p = parent[cur];
             graph.get_edge_data(p, cur).flow += bottleneck;
             graph.get_edge_data(cur, p).flow -= bottleneck;
             cur = p;
@@ -90,27 +103,28 @@ int main(int argc, char **argv)
         in = &file;
     }
 
-    string source, sink;
-    if (!(*in >> source >> sink))
+    string source_name, sink_name;
+    if (!(*in >> source_name >> sink_name))
     {
         return 1;
     }
 
     FlowGraph graph;
-    graph.add_vertex(source);
-    graph.add_vertex(sink);
+    unordered_map<string, size_t> name_to_id;
+    size_t source = get_or_add_vertex(graph, name_to_id, source_name);
+    size_t sink = get_or_add_vertex(graph, name_to_id, sink_name);
 
     size_t edge_count = 0;
     if (*in >> edge_count)
     {
         for (size_t i = 0; i < edge_count; ++i)
         {
-            string from, to;
+            string from_name, to_name;
             int cap;
-            if (*in >> from >> to >> cap)
+            if (*in >> from_name >> to_name >> cap)
             {
-                graph.add_vertex(from);
-                graph.add_vertex(to);
+                size_t from = get_or_add_vertex(graph, name_to_id, from_name);
+                size_t to = get_or_add_vertex(graph, name_to_id, to_name);
                 if (graph.has_edge(from, to))
                 {
                     graph.get_edge_data(from, to).capacity += cap;
