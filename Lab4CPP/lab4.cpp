@@ -10,17 +10,14 @@ using namespace std;
 int getID(const vector<string>& names, const string& name) {
     for (int i = 0; i < names.size(); ++i) 
         if (names[i] == name) return i;
-
     return -1;
 }
 
 int main(int argc, char** argv) {
-    if (argc < 2)
-        return 1;
+    if (argc < 2) return 1;
 
     ifstream fin(argv[1]);
-    if (!fin) 
-        return 1;
+    if (!fin) return 1;
 
     int n, m;
     fin >> n >> m;
@@ -51,7 +48,7 @@ int main(int argc, char** argv) {
     int e = getID(names, end);
 
     if (s == -1 || e == -1) {
-        cout << "Нет пути\n";
+        cout << "No path\n";
         return 0;
     }
 
@@ -66,11 +63,8 @@ int main(int argc, char** argv) {
         auto [d, u] = pq.top();
         pq.pop();
 
-        if (d > dist[u]) 
-            continue;
-
-        if (u == e) 
-            break;
+        if (d > dist[u]) continue;
+        if (u == e) break;
 
         for (auto it = g.getEdges(u).begin(); it != g.getEdges(u).end(); ++it) {
             int v = it->data.to;     
@@ -85,10 +79,9 @@ int main(int argc, char** argv) {
     }
 
     if (dist[e] == 1e9) 
-        cout << "Нет пути\n";
-    
+        cout << "No path\n";
     else {
-        cout << "Расстояние: " << dist[e] << "\nПуть: ";
+        cout << "Distance: " << dist[e] << "\nPath: ";
         vector<int> path;
         for (int cur = e; cur != -1; cur = parent[cur]) 
             path.push_back(cur);
