@@ -1,9 +1,12 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <string>
 #include "graph.h"
 
 typedef Graph<int, int> MyGraph;
+typedef Vector<int> Names;
+typedef Vector<std::string> StringNames;
 
 int main() {
     MyGraph graph;
@@ -106,8 +109,7 @@ int main() {
     for (auto item = graph.neighbors(a); item.hasNext();) {
         auto neighbor = item.next();
 
-        if (!graph.has_edge(a, neighbor.to) ||
-            graph.get_edge_value(a, neighbor.to) != neighbor.value) {
+        if (!graph.has_edge(a, neighbor.to) || graph.get_edge_value(a, neighbor.to) != neighbor.value) {
             std::cout << "graph_iterator error\n";
             return 1;
         }
@@ -167,9 +169,7 @@ int main() {
         return 1;
     }
 
-    if (!graph.has_vertex(a) || !graph.has_vertex(c) ||
-        graph.get_vertex_value(a) != 15 ||
-        graph.get_vertex_value(c) != 30) {
+    if (!graph.has_vertex(a) || !graph.has_vertex(c) || graph.get_vertex_value(a) != 15 || graph.get_vertex_value(c) != 30) {
         std::cout << "graph_vertex_id stability error\n";
         return 1;
     }
@@ -210,132 +210,179 @@ int main() {
         return 1;
     }
 
+    Names names;
+
     std::istringstream input(
         "3 2\n"
-        "10\n"
-        "20\n"
-        "30\n"
+        "0 10\n"
+        "1 20\n"
+        "2 30\n"
         "0 1 5\n"
         "1 2 7\n"
     );
 
-    if (!graph.read(input) || graph.size() != 3 || graph.id_limit() != 3 || !graph.has_vertex(b) || graph.has_vertex(newId) || graph.has_vertex(anotherId) || graph.has_edge(a, a) || graph.get_vertex_value(b) != 20 || graph.get_edge_value(a, b) != 5 || graph.get_edge_value(b, c) != 7) {
+    if (!graph.read(input, names) || graph.size() != 3 || graph.id_limit() != 3 || names.size() != 3 || names.get(0) != 0 || names.get(1) != 1 || names.get(2) != 2 || !graph.has_vertex(b) || graph.has_vertex(newId) || graph.has_vertex(anotherId) || graph.has_edge(a, a) || graph.get_vertex_value(b) != 20 || graph.get_edge_value(a, b) != 5 || graph.get_edge_value(b, c) != 7) {
         std::cout << "graph_read error\n";
         return 1;
     }
 
     std::istringstream emptyInput("");
 
-    if (graph.read(emptyInput)) {
+    if (graph.read(emptyInput, names)) {
         std::cout << "graph_read empty input error\n";
         return 1;
     }
 
     std::istringstream invalidHeader("A B\n");
 
-    if (graph.read(invalidHeader)) {
+    if (graph.read(invalidHeader, names)) {
         std::cout << "graph_read invalid header error\n";
         return 1;
     }
 
     std::istringstream negativeVertexCount("-1 0\n");
 
-    if (graph.read(negativeVertexCount)) {
+    if (graph.read(negativeVertexCount, names)) {
         std::cout << "graph_read negative vertex count error\n";
         return 1;
     }
 
     std::istringstream negativeEdgeCount("0 -1\n");
 
-    if (graph.read(negativeEdgeCount)) {
+    if (graph.read(negativeEdgeCount, names)) {
         std::cout << "graph_read negative edge count error\n";
         return 1;
     }
 
     std::istringstream missingVertex(
         "3 0\n"
-        "10\n"
-        "20\n"
+        "0 10\n"
+        "1 20\n"
     );
 
-    if (graph.read(missingVertex)) {
+    if (graph.read(missingVertex, names)) {
         std::cout << "graph_read missing vertex error\n";
         return 1;
     }
 
     std::istringstream missingEdge(
         "2 2\n"
-        "10\n"
-        "20\n"
+        "0 10\n"
+        "1 20\n"
         "0 1 5\n"
     );
 
-    if (graph.read(missingEdge)) {
+    if (graph.read(missingEdge, names)) {
         std::cout << "graph_read missing edge error\n";
         return 1;
     }
 
     std::istringstream duplicateEdge(
         "2 2\n"
-        "10\n"
-        "20\n"
+        "0 10\n"
+        "1 20\n"
         "0 1 5\n"
         "0 1 7\n"
     );
 
-    if (graph.read(duplicateEdge)) {
+    if (graph.read(duplicateEdge, names)) {
         std::cout << "graph_read duplicate edge error\n";
         return 1;
     }
 
     std::istringstream invalidVertexValue(
         "1 0\n"
-        "hello\n"
+        "0 hello\n"
     );
 
-    if (graph.read(invalidVertexValue)) {
+    if (graph.read(invalidVertexValue, names)) {
         std::cout << "graph_read invalid vertex value error\n";
         return 1;
     }
 
     std::istringstream invalidEdgeValue(
         "2 1\n"
-        "10\n"
-        "20\n"
+        "0 10\n"
+        "1 20\n"
         "0 1 hello\n"
     );
 
-    if (graph.read(invalidEdgeValue)) {
+    if (graph.read(invalidEdgeValue, names)) {
         std::cout << "graph_read invalid edge value error\n";
         return 1;
     }
 
     std::istringstream negativeId(
         "2 1\n"
-        "10\n"
-        "20\n"
+        "0 10\n"
+        "1 20\n"
         "-1 0 5\n"
     );
 
-    if (graph.read(negativeId)) {
-        std::cout << "graph_read negative id error\n";
+    if (graph.read(negativeId, names)) {
+        std::cout << "graph_read negative unknown name error\n";
         return 1;
     }
 
     std::istringstream invalidId(
         "2 1\n"
-        "10\n"
-        "20\n"
+        "0 10\n"
+        "1 20\n"
         "0 2 5\n"
     );
 
-    if (graph.read(invalidId)) {
+    if (graph.read(invalidId, names)) {
         std::cout << "graph_read invalid id error\n";
         return 1;
     }
 
-    if (graph.size() != 3 || graph.id_limit() != 3 || graph.get_vertex_value(a) != 10 || graph.get_vertex_value(b) != 20 || graph.get_vertex_value(c) != 30 || graph.get_edge_value(a, b) != 5 || graph.get_edge_value(b, c) != 7) {
+    std::istringstream duplicateName(
+        "2 0\n"
+        "0 10\n"
+        "0 20\n"
+    );
+
+    if (graph.read(duplicateName, names)) {
+        std::cout << "graph_read duplicate name error\n";
+        return 1;
+    }
+
+    if (graph.size() != 3 || graph.id_limit() != 3 || names.size() != 3 || names.get(0) != 0 || names.get(1) != 1 || names.get(2) != 2 || graph.get_vertex_value(a) != 10 || graph.get_vertex_value(b) != 20 || graph.get_vertex_value(c) != 30 || graph.get_edge_value(a, b) != 5 || graph.get_edge_value(b, c) != 7) {
         std::cout << "graph_read state preservation error\n";
+        return 1;
+    }
+
+    MyGraph numericGraph;
+    Names numericNames;
+
+    std::istringstream numericInput(
+        "3 2\n"
+        "100 10\n"
+        "500 20\n"
+        "-7 30\n"
+        "100 500 5\n"
+        "500 -7 7\n"
+    );
+
+    if (!numericGraph.read(numericInput, numericNames) || numericGraph.size() != 3 || numericGraph.id_limit() != 3 || numericNames.size() != 3 || numericNames.get(0) != 100 || numericNames.get(1) != 500 || numericNames.get(2) != -7 || numericGraph.get_vertex_value(0) != 10 || numericGraph.get_vertex_value(1) != 20 || numericGraph.get_vertex_value(2) != 30 || numericGraph.get_edge_value(0, 1) != 5 || numericGraph.get_edge_value(1, 2) != 7) {
+        std::cout << "graph_read numeric names error\n";
+        return 1;
+    }
+
+    MyGraph stringGraph;
+    StringNames stringNames;
+
+    std::istringstream stringInput(
+        "3 2\n"
+        "A 10\n"
+        "B 20\n"
+        "C 30\n"
+        "A B 5\n"
+        "B C 7\n"
+    );
+
+    if (!stringGraph.read(stringInput, stringNames) || stringGraph.size() != 3 || stringGraph.id_limit() != 3 || stringNames.size() != 3 || stringNames.get(0) != "A" || stringNames.get(1) != "B" || stringNames.get(2) != "C" || stringGraph.get_vertex_value(0) != 10 || stringGraph.get_vertex_value(1) != 20 || stringGraph.get_vertex_value(2) != 30 || stringGraph.get_edge_value(0, 1) != 5 || stringGraph.get_edge_value(1, 2) != 7) {
+        std::cout << "graph_read string names error\n";
         return 1;
     }
 
@@ -378,7 +425,7 @@ int main() {
 
     std::istringstream emptyGraphInput("0 0\n");
 
-    if (!singleGraph.read(emptyGraphInput) || singleGraph.size() != 0 || singleGraph.id_limit() != 0) {
+    if (!singleGraph.read(emptyGraphInput, names) || singleGraph.size() != 0 || singleGraph.id_limit() != 0 || names.size() != 0) {
         std::cout << "graph_read empty graph error\n";
         return 1;
     }

@@ -1,5 +1,14 @@
-// #include "helper.h"
-//
+#include "helper.h"
+
+size_t find_index(Names& names, const std::string& name) {
+    for (size_t i = 0; i < names.size(); ++i) {
+        if (names.get(i) == name) return i;
+    }
+
+    return names.size();
+}
+
+
 // void writer(MyGraph& tree, std::ofstream& out) {
 //     Vector<std::string> names = tree.get_vertex_names();
 //     long total = 0;

@@ -101,6 +101,14 @@ private:
         return nullptr;
     }
 
+    template <typename Name>
+    id find_index(Vector<Name>& names, const Name& name) {
+        for (id i = 0; i < names.size(); i++) {
+            if (names.get(i) == name) return i;
+        }
+        return names.size();
+    }
+
 public:
 
     struct Neighbor {
@@ -266,7 +274,8 @@ public:
         return GraphIterator(v->getEdges().first());
     }
 
-    bool read(std::istream& input) {
+    template <typename Name>
+    bool read(std::istream& input, Vector<Name>& names) {
         int vCount = 0;
         int eCount = 0;
 
@@ -276,27 +285,35 @@ public:
 
         Graph graph(vCount);
 
+        Vector<Name> vertexNames;
+
         for (int i = 0; i < vCount; i++) {
+            Name name{};
             V value{};
 
-            if ( !(input >> value) ) return false;
+            if ( !(input >> name >> value) ) return false;
 
+            if (find_index(vertexNames, name) != vertexNames.size() ) return false;
+
+            vertexNames.set(i, name);
             graph.set_vertex_value(i, value);
         }
 
         for (int i = 0; i < eCount; i++) {
-            int from, to;
+            Name from{}, to{};
             E value{};
 
             if ( !(input >> from >> to >> value) ) return false;
 
-            if ( from < 0 || to < 0 ) return false;
+            id fromId = find_index(vertexNames, from);
+            id toId = find_index(vertexNames, to);
 
-            if (!graph.add_edge(from,to,value)) return false;
+            if (!graph.add_edge(fromId,toId,value)) return false;
         }
 
         vertices = graph.vertices;
         count = graph.count;
+        names = vertexNames;
 
         return true;
     }

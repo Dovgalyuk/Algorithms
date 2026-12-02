@@ -6,6 +6,10 @@
 #include "graph.h"
 #include "kruskal.h"
 
-void writer(MyGraph& tree, std::ofstream& out);
+typedef Vector<std::string> Names;
+
+bool reader(MyGraph& graph, Names& names, std::ifstream& inp);
+
+void writer(MyGraph& tree, Names& names, std::ofstream& out);
 
 #endif //ALGORITHMS_HELPER_H
