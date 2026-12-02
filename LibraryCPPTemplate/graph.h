@@ -12,9 +12,9 @@ class Graph
 {
 public:
     struct Edge {
-        size_t to;
-        E data;
-        Edge(size_t t = 0, const E& d = E()) : to(t), data(d) {}
+    size_t to;
+    E weight;
+    Edge(size_t t = 0, const E& w = E()) : to(t), weight(w) {}
     };
 
     class Iterator {
@@ -22,7 +22,7 @@ public:
     public:
         Iterator(typename List<Edge>::Node* node = nullptr) : n(node) {}
         size_t operator*() const { return n->data.to; }
-        E data() const { return n->data.data; }
+        E data() const { return n->data.weight; }
         Iterator& operator++() { n = n->next; return *this; }
         bool operator!=(const Iterator& o) const { return n != o.n; }
     };
@@ -48,7 +48,7 @@ public:
     void addEdge(size_t from, size_t to, const E& w = E()) {
         if (from >= size() || to >= size()) return;
         for (auto it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next)
-            if (it->data.to == to) { it->data.data = w; return; }
+            if (it->data.to == to) { it->data.weight = w; return; }
         verts[from].edges.push_back(Edge(to, w));
     }
 
@@ -68,7 +68,7 @@ public:
     E get_edge_data(size_t from, size_t to) const {
         if (from >= size()) return E();
         for (auto it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next)
-            if (it->data.to == to) return it->data.data;
+            if (it->data.to == to) return it->data.weight;
         return E();
     }
 
