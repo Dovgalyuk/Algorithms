@@ -104,7 +104,7 @@ public:
             while (new_capacity < size)
                 new_capacity *= 2;
 
-            Data *new_data = new Data[new_capacity];
+            Data *new_data = new Data[new_capacity]();
 
             for (size_t i = 0; i < v_size; i++)
                 new_data[i] = data[i];
