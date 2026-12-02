@@ -40,8 +40,8 @@ public:
         delete node;
     }
 
-    Node<T>* begin() { return dummy->next; }
-    Node<T>* end() { return dummy; }
+    const Node<T>* begin() const { return dummy->next; }
+    const Node<T>* end() const { return dummy; }
 
 private:
     Node<T>* dummy;
