@@ -1,0 +1,9 @@
+5 6
+A B C D E
+A B 2
+A C 4
+B C 1
+B D 7
+C D 3
+D E 1
+A E
