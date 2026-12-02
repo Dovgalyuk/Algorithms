@@ -5,22 +5,21 @@
 #include <iostream>
 #include <vector>
 #include "list.h"
-#include "vector.h"
 
 template <typename V, typename E>
 class Graph
 {
 public:
     struct Edge {
-    size_t to;
-    E weight;
-    Edge(size_t t = 0, const E& w = E()) : to(t), weight(w) {}
+        size_t to;
+        E weight;
+        Edge(size_t t = 0, const E& w = E()) : to(t), weight(w) {}
     };
 
     class Iterator {
-        typename List<Edge>::Node* n;
+        Node<Edge>* n; 
     public:
-        Iterator(typename List<Edge>::Node* node = nullptr) : n(node) {}
+        Iterator(Node<Edge>* node = nullptr) : n(node) {}
         size_t operator*() const { return n->data.to; }
         E data() const { return n->data.weight; }
         Iterator& operator++() { n = n->next; return *this; }
@@ -38,24 +37,32 @@ public:
     void setLabel(size_t v, const V& d) { if (v < size()) verts[v].label = d; }
     V getLabel(size_t v) const { return v < size() ? verts[v].label : V(); }
 
-    Vector<V> get_all_vertex_data() const {
-        Vector<V> res;
+    std::vector<V> get_all_vertex_data() const {
+        std::vector<V> res;
         res.resize(size());
-        for (size_t i = 0; i < size(); ++i) res.set(i, verts[i].label);
+        for (size_t i = 0; i < size(); ++i) res[i] = verts[i].label;
         return res;
     }
 
     void addEdge(size_t from, size_t to, const E& w = E()) {
         if (from >= size() || to >= size()) return;
-        for (auto it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next)
-            if (it->data.to == to) { it->data.weight = w; return; }
+        for (auto it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next) {
+            if (it->data.to == to) {
+                it->data.weight = w; // Теперь работает, т.к. begin() неконстантный
+                return;
+            }
+        }
         verts[from].edges.push_back(Edge(to, w));
     }
 
     void remove_edge(size_t from, size_t to) {
         if (from >= size()) return;
-        for (auto it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next)
-            if (it->data.to == to) { verts[from].edges.erase(it); return; }
+        for (auto it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next) {
+            if (it->data.to == to) {
+                verts[from].edges.erase(it);
+                return;
+            }
+        }
     }
 
     bool has_edge(size_t from, size_t to) const {
@@ -83,7 +90,8 @@ public:
                     auto next = it->next;
                     verts[i].edges.erase(it);
                     it = next;
-                } else {
+                }
+                else {
                     if (it->data.to > v) --it->data.to;
                     it = it->next;
                 }
