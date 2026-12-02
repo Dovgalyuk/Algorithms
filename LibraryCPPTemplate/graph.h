@@ -12,17 +12,19 @@
 template <typename E, typename V>
 class Graph {
 private:
+    typedef size_t id;
+
     class Edge {
     private:
-        std::string to;
+        id to{};
         E value{};
     public:
 
         Edge() = default;
 
-        Edge(const std::string& to, const E& value) : to(to), value(value) {};
+        Edge(const id to, const E& value) : to(to), value(value) {};
 
-        const std::string& getTo() const {
+        id getTo() const {
             return to;
         };
 
@@ -35,20 +37,17 @@ private:
         }
     };
 
+    typedef List<Edge> EdgeList;
+
     class Vertex {
     private:
-        std::string name;
         V value{};
-        List<Edge> edges;
+        EdgeList edges;
     public:
 
         Vertex() = default;
 
-        Vertex(const std::string& name, const V& value) : name(name), value(value) {};
-
-        const std::string& getName() const{
-            return name;
-        }
+        Vertex(const V& value) : value(value) {};
 
         const V& getValue() const {
             return value;
@@ -58,25 +57,26 @@ private:
             this->value = val;
         }
 
-        List<Edge>& getEdges() {
+        EdgeList& getEdges() {
             return edges;
         }
 
-        const List<Edge>& getEdges() const {
+        const EdgeList& getEdges() const {
             return edges;
         }
     };
 
-    List<Vertex> vertices;
+    typedef Vector<Vertex> Vertices;
 
-    Vertex* findVertex(const std::string& name) {
-        for (auto item = vertices.first(); item; item = item->next()) {
-            if (item->data_ref().getName() == name) return  &item->data_ref();
-        }
-        return nullptr;
+    Vertices vertices;
+
+    Vertex* findVertex(const id vertId) {
+        if (vertId >= vertices.size()) return nullptr;
+
+        return &vertices.get(vertId);
     }
 
-    Edge* findEdge(Vertex* vert, const std::string& to) {
+    Edge* findEdge(Vertex* vert, const id to) {
         if (vert == nullptr) return nullptr;
 
         for (auto item = vert->getEdges().first(); item; item = item->next()) {
@@ -88,7 +88,7 @@ private:
 public:
 
     struct Neighbor {
-        std::string to;
+        id to{};
         E value{};
     };
 
@@ -97,7 +97,7 @@ public:
         typename List<Edge>::Item* current;
 
     public:
-        explicit GraphIterator(typename List<Edge>::Item* item) : current(item) {}
+        explicit GraphIterator(typename EdgeList::Item* item) : current(item) {}
 
         bool hasNext() const override {
             return current != nullptr;
@@ -117,17 +117,15 @@ public:
     Graph() = default;
 
     explicit Graph(std::size_t size) {
-        for (std::size_t i = 0; i < size; i++) {
-            add_vertex(std::to_string(i));
-        }
+       vertices.resize(size);
     }
 
-    bool has_edge(const std::string& from, const std::string& to) {
+    bool has_edge(const id& from, const id& to) {
         Vertex* v = findVertex(from);
         return findEdge(v, to);
     }
 
-    bool add_edge(const std::string& from, const std::string& to, const E& val = E{}) {
+    bool add_edge(const id& from, const id& to, const E& val = E{}) {
         Vertex* vFrom = findVertex(from);
         Vertex* vTo = findVertex(to);
 
@@ -140,7 +138,7 @@ public:
         return true;
     }
 
-    bool set_edge_value(const std::string& from, const std::string& to, const E& val) {
+    bool set_edge_value(const id& from, const id& to, const E& val) {
         Vertex* v = findVertex(from);
         Edge* e = findEdge(v, to);
 
@@ -149,7 +147,7 @@ public:
         return true;
     }
 
-    E get_edge_value(const std::string& from, const std::string& to) {
+    E get_edge_value(const id& from, const id& to) {
         Vertex* v = findVertex(from);
         Edge* e = findEdge(v, to);
 
@@ -158,7 +156,7 @@ public:
         return e->getValue();
     }
 
-    bool remove_edge(const std::string& from, const std::string& to) {
+    bool remove_edge(const id& from, const id& to) {
         Vertex* v = findVertex(from);
 
         if (v == nullptr) return false;
@@ -180,8 +178,8 @@ public:
         return true;
     }
 
-    bool set_vertex_value(const std::string& name, const V& val) {
-        Vertex* v = findVertex(name);
+    bool set_vertex_value(const id& vertId, const V& val) {
+        Vertex* v = findVertex(vertId);
 
         if (v == nullptr) return false;
 
@@ -190,21 +188,21 @@ public:
         return true;
     }
 
-    V get_vertex_value(const std::string& name) {
-        Vertex* v = findVertex(name);
+    V get_vertex_value(const id& vertId) {
+        Vertex* v = findVertex(vertId);
 
         if (v == nullptr) return V{};
         return v->getValue();
     }
 
-    bool remove_vertex(const std::string& name) {
-        if (findVertex(name) == nullptr) return false;
+    bool remove_vertex(const id& vertId) {
+        if (findVertex(vertId) == nullptr) return false;
 
         for (auto item = vertices.first(); item; item = item->next()) {
             List<Edge>* edges = &item->data_ref().getEdges();
 
             for (auto edge = edges->first(); edge; edge = edge->next()) {
-                if (edge->data_ref().getTo() == name) {
+                if (edge->data_ref().getTo() == vertId) {
                     edges->erase_next(edge->prev());
                     break;
                 }
@@ -212,7 +210,7 @@ public:
         }
 
         for (auto item = vertices.first(); item; item = item->next()) {
-            if (item->data_ref().getName() == name) {
+            if (item->data_ref().getName() == vertId) {
                 vertices.erase_next(item->prev());
                 return true;
             }
@@ -240,8 +238,8 @@ public:
         return names;
     }
 
-    GraphIterator neighbors(const std::string& name) {
-        Vertex* v = findVertex(name);
+    GraphIterator neighbors(const id& vertId) {
+        Vertex* v = findVertex(vertId);
 
         if (v == nullptr) return GraphIterator(nullptr);
 
