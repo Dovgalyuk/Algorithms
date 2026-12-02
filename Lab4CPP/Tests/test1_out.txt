@@ -1,0 +1,4 @@
+Total weight: 6
+V0 - V1 (1)
+V1 - V2 (2)
+V2 - V3 (3)

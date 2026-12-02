@@ -1,0 +1,4 @@
+3 2
+Moscow Kazan Perm
+Moscow Kazan 12
+Kazan Perm 8

@@ -1,0 +1,7 @@
+4 5
+Moscow SPb Kazan Sochi
+Moscow SPb 4
+Moscow Kazan 2
+SPb Kazan 1
+SPb Sochi 5
+Kazan Sochi 3

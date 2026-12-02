@@ -1,0 +1,4 @@
+Total weight: 600
+Center - N1 (100)
+Center - N2 (200)
+Isolated - Center (300)

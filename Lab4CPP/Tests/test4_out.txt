@@ -1,0 +1,3 @@
+Total weight: 30
+A - B (10)
+B - C (20)

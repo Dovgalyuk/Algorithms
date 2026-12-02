@@ -1,0 +1,5 @@
+3 3
+Alpha Beta Gamma
+Alpha Beta 1
+Beta Gamma 2
+Alpha Gamma 3

@@ -1,0 +1,8 @@
+7 6
+Hub S1 S2 S3 S4 S5 S6
+Hub S1 17
+S2 Hub 12
+Hub S3 5
+S4 Hub 9
+Hub S5 21
+S6 Hub 2

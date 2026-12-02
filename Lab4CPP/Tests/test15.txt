@@ -1,0 +1,11 @@
+6 9
+A B C D E F
+A B 7
+A D 5
+B C 8
+B D 9
+B E 10
+C E 4
+D E 15
+D F 6
+E F 11

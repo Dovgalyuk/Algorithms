@@ -1,0 +1,13 @@
+execute_process(COMMAND "${PROG}" "${INPUT}"
+                OUTPUT_VARIABLE out RESULT_VARIABLE rc)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "Program exited with code ${rc}")
+endif()
+file(READ "${EXPECTED}" exp)
+string(REPLACE "\r\n" "\n" out "${out}")
+string(REPLACE "\r\n" "\n" exp "${exp}")
+string(STRIP "${out}" out)
+string(STRIP "${exp}" exp)
+if(NOT out STREQUAL exp)
+    message(FATAL_ERROR "Output mismatch.\n--- got ---\n${out}\n--- expected ---\n${exp}")
+endif()
