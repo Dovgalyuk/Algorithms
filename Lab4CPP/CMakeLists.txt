@@ -8,4 +8,4 @@ add_executable(Lab4CPP
 
 target_include_directories(Lab4CPP PUBLIC ../LibraryCPPTemplate)
 
-#add_subdirectory(Tests)
+add_subdirectory(Tests)

@@ -1,29 +1,21 @@
 #include "helper.h"
 
-size_t find_index(Names& names, const std::string& name) {
-    for (size_t i = 0; i < names.size(); ++i) {
-        if (names.get(i) == name) return i;
+void writer(MyGraph& tree, Names& names, std::ofstream& out) {
+    long total = 0;
+
+    for (size_t i = 0; i < tree.id_limit(); i++) {
+        if (!tree.has_vertex(i)) continue;
+
+        auto iterator = tree.neighbors(i);
+
+        while (iterator.hasNext()) {
+            auto neighbor = iterator.next();
+
+            out << names.get(i) << " " << names.get(neighbor.to) << " " << neighbor.value << "\n";
+
+            total += neighbor.value;
+        }
     }
 
-    return names.size();
+    out << total << "\n";
 }
-
-
-// void writer(MyGraph& tree, std::ofstream& out) {
-//     Vector<std::string> names = tree.get_vertex_names();
-//     long total = 0;
-//
-//     for (size_t i = 0; i < names.size(); i++) {
-//         auto iterator =  tree.neighbors(names.get(i));
-//
-//         while (iterator.hasNext()) {
-//             auto neighbor = iterator.next();
-//
-//             out << names.get(i) << " " << neighbor.to << " " << neighbor.value << "\n";
-//
-//             total += neighbor.value;
-//         }
-//     }
-//
-//     out << total << "\n";
-// }

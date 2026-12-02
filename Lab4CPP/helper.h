@@ -8,8 +8,6 @@
 
 typedef Vector<std::string> Names;
 
-bool reader(MyGraph& graph, Names& names, std::ifstream& inp);
-
 void writer(MyGraph& tree, Names& names, std::ofstream& out);
 
 #endif //ALGORITHMS_HELPER_H
