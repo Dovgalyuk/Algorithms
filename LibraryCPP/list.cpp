@@ -1,66 +1,85 @@
-#include <cstddef>
 #include "list.h"
 
 struct ListItem
 {
+    Data data;
+    ListItem *next;
 };
 
 struct List
 {
+    ListItem *first;
+    ListItem *last;
 };
 
 List *list_create()
 {
-    return new List;
+    return new List{nullptr, nullptr};
 }
 
 void list_delete(List *list)
 {
-    // TODO: free items
+    if (!list)
+        return;
+    while (list->first)
+        list_erase_first(list);
     delete list;
 }
 
 ListItem *list_first(List *list)
 {
-    return NULL;
+    return list->first;
 }
 
 ListItem *list_last(List *list)
 {
-    return NULL;
+    return list->last;
 }
 
 Data list_item_data(const ListItem *item)
 {
-    return (Data)0;
+    return item->data;
 }
 
 ListItem *list_item_next(ListItem *item)
 {
-    return NULL;
+    return item->next;
 }
 
-ListItem *list_item_prev(ListItem *item)
+ListItem *list_item_prev(ListItem *)
 {
-    return NULL;
+    return nullptr;
 }
 
 ListItem *list_insert(List *list, Data data)
 {
-    return NULL;
+    return list_insert_after(list, nullptr, data);
 }
 
 ListItem *list_insert_after(List *list, ListItem *item, Data data)
 {
-    return NULL;
+    ListItem *&next = item ? item->next : list->first;
+    next = new ListItem{data, next};
+    if (!next->next)
+        list->last = next;
+    return next;
 }
 
 ListItem *list_erase_first(List *list)
 {
-    return NULL;
+    return list_erase_next(list, nullptr);
 }
 
 ListItem *list_erase_next(List *list, ListItem *item)
 {
-    return NULL;
+    ListItem *&next = item ? item->next : list->first;
+    if (next)
+    {
+        ListItem *removed = next;
+        next = removed->next;
+        if (!next)
+            list->last = item;
+        delete removed;
+    }
+    return next;
 }

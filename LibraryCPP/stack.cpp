@@ -1,7 +1,10 @@
 #include "stack.h"
+#include "list.h"
+#include <stdexcept>
 
 struct Stack
 {
+    List *items = list_create();
 };
 
 Stack *stack_create()
@@ -11,24 +14,31 @@ Stack *stack_create()
 
 void stack_delete(Stack *stack)
 {
-    // TODO: free stack elements
+    if (!stack)
+        return;
+    list_delete(stack->items);
     delete stack;
 }
 
 void stack_push(Stack *stack, Data data)
 {
+    list_insert(stack->items, data);
 }
 
 Data stack_get(const Stack *stack)
 {
-    return (Data)0;
+    const ListItem *top = list_first(stack->items);
+    if (!top)
+        throw std::underflow_error("Stack underflow");
+    return list_item_data(top);
 }
 
 void stack_pop(Stack *stack)
 {
+    list_erase_first(stack->items);
 }
 
 bool stack_empty(const Stack *stack)
 {
-    return true;
+    return list_first(stack->items) == nullptr;
 }
