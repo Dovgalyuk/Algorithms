@@ -17,6 +17,40 @@ public:
         dummy->prev = dummy;
     }
 
+    // Конструктор копирования
+    List(const List& other) {
+        dummy = new Node<T>();
+        dummy->next = dummy;
+        dummy->prev = dummy;
+        Node<T>* cur = other.dummy->next;
+        while (cur != other.dummy) {
+            push_back(cur->data);
+            cur = cur->next;
+        }
+    }
+
+    // Оператор присваивания
+    List& operator=(const List& other) {
+        if (this != &other) {
+            // Очищаем текущий список
+            Node<T>* cur = dummy->next;
+            while (cur != dummy) {
+                Node<T>* next = cur->next;
+                delete cur;
+                cur = next;
+            }
+            dummy->next = dummy;
+            dummy->prev = dummy;
+
+            cur = other.dummy->next;
+            while (cur != other.dummy) {
+                push_back(cur->data);
+                cur = cur->next;
+            }
+        }
+        return *this;
+    }
+
     ~List() {
         Node<T>* cur = dummy->next;
         while (cur != dummy) {
@@ -40,11 +74,8 @@ public:
         delete node;
     }
 
-    // Неконстантные версии (разрешают изменение элементов)
     Node<T>* begin() { return dummy->next; }
     Node<T>* end() { return dummy; }
-
-    // Константные версии (только для чтения)
     const Node<T>* begin() const { return dummy->next; }
     const Node<T>* end() const { return dummy; }
 
