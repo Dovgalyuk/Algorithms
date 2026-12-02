@@ -16,16 +16,6 @@ public:
         Edge(size_t t = 0, const E& w = E()) : to(t), weight(w) {}
     };
 
-    class Iterator {
-        Node<Edge>* n; 
-    public:
-        Iterator(Node<Edge>* node = nullptr) : n(node) {}
-        size_t operator*() const { return n->data.to; }
-        E data() const { return n->data.weight; }
-        Iterator& operator++() { n = n->next; return *this; }
-        bool operator!=(const Iterator& o) const { return n != o.n; }
-    };
-
     Graph(size_t n = 0) { resize(n); }
     Graph(size_t rows, size_t cols) { resize(rows * cols); }
 
@@ -48,7 +38,7 @@ public:
         if (from >= size() || to >= size()) return;
         for (auto it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next) {
             if (it->data.to == to) {
-                it->data.weight = w; // Теперь работает, т.к. begin() неконстантный
+                it->data.weight = w;
                 return;
             }
         }
@@ -101,12 +91,8 @@ public:
     }
 
     const List<Edge>& getEdges(size_t id) const {
-        static List<Edge> empty;
-        return id < size() ? verts[id].edges : empty;
+        return verts[id].edges; 
     }
-
-    Iterator begin(size_t v) { return v < size() ? Iterator(verts[v].edges.begin()) : Iterator(); }
-    Iterator end(size_t) { return Iterator(); }
 
     void read(std::istream& in) {
         size_t n, m;
