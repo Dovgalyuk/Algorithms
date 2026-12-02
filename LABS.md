@@ -54,15 +54,15 @@
 
 Добавить подкаталог и модифицировать основной файл CMakeLists.txt:
 
-    add_subdirectory(Lab1C)
+    add_subdirectory(LabExample)
 
 В подкаталоге создать исходный файл с решением с CMakeLists.txt для его сборки:
 
-    add_executable(Lab1C lab1.c)
-    target_include_directories(Lab1C PUBLIC ../LibraryC)
-    target_link_libraries(Lab1C LibraryC)
-    add_test(NAME TestLab1C COMMAND Lab1C ${CMAKE_CURRENT_SOURCE_DIR}/input.txt)
-    set_property(TEST TestLab1C PROPERTY PASS_REGULAR_EXPRESSION "1 2 3 4 5")
+    add_executable(LabExample example.c)
+    target_include_directories(LabExample PUBLIC ../LibraryC)
+    target_link_libraries(LabExample LibraryC)
+    add_test(NAME TestLabExample COMMAND LabExample ${CMAKE_CURRENT_SOURCE_DIR}/input.txt)
+    set_property(TEST TestLabExample PROPERTY PASS_REGULAR_EXPRESSION "1 2 3 4 5")
 
 Во второй и третьей строчках нужно ссылаться на используемый вариант библиотеки.
 
@@ -82,7 +82,7 @@
 с образом. Если программа записывает результат в файл с именем, переданным в командной строке, а правильный вывод
 находится в файле valid.txt, то тест будет выглядеть так:
 
-    add_test(NAME TestLab1C COMMAND Lab1C output.txt)
-    add_test(NAME TestLab1C_ok COMMAND ${CMAKE_COMMAND} -E compare_files output.txt ${CMAKE_CURRENT_SOURCE_DIR}/valid.txt)
+    add_test(NAME TestLabExample COMMAND LabExample output.txt)
+    add_test(NAME TestLabExample_ok COMMAND ${CMAKE_COMMAND} -E compare_files output.txt ${CMAKE_CURRENT_SOURCE_DIR}/valid.txt)
 
 Первый тест соответствует запуску программы, а второй сравнению ее вывода с эталоном.
