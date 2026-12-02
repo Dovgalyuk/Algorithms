@@ -11,21 +11,17 @@ void printShortestPaths(const Graph<int, int>& graph)
     constexpr auto minimum = std::numeric_limits<long long>::min();
 
     Graph<long long, int> dist(count);
-    Vector<Vector<size_t>> next;
-    next.resize(count);
+    Graph<size_t, int> next(count);
 
     for (size_t i = 0; i < count; ++i)
     {
-        next[i].resize(count);
         for (size_t j = 0; j < count; ++j)
         {
             long long distance = i == j ? 0 : infinity;
             if (graph.hasEdge(i, j) && graph.edgeLabel(i, j) < distance)
-            {
                 distance = graph.edgeLabel(i, j);
-                next[i][j] = j;
-            }
             dist.addEdge(i, j, distance);
+            next.addEdge(i, j, distance == infinity ? count : j);
         }
     }
 
@@ -46,7 +42,7 @@ void printShortestPaths(const Graph<int, int>& graph)
                 if (candidate < dist.edgeLabel(i, j))
                 {
                     dist.setEdgeLabel(i, j, candidate);
-                    next[i][j] = next[i][k];
+                    next.setEdgeLabel(i, j, next.edgeLabel(i, k));
                 }
             }
 
@@ -76,7 +72,7 @@ void printShortestPaths(const Graph<int, int>& graph)
             std::cout << dist.edgeLabel(i, j) << ", " << graph.vertexName(i);
             for (auto current = i; current != j;)
             {
-                current = next[current][j];
+                current = next.edgeLabel(current, j);
                 std::cout << " -> " << graph.vertexName(current);
             }
             std::cout << '\n';
