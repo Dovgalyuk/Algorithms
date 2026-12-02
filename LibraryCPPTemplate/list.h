@@ -40,6 +40,11 @@ public:
         delete node;
     }
 
+    // Неконстантные версии (разрешают изменение элементов)
+    Node<T>* begin() { return dummy->next; }
+    Node<T>* end() { return dummy; }
+
+    // Константные версии (только для чтения)
     const Node<T>* begin() const { return dummy->next; }
     const Node<T>* end() const { return dummy; }
 
