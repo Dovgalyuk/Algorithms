@@ -1,8 +1,6 @@
 #ifndef LIST_H
 #define LIST_H
 
-#include <cstddef>
-
 template <typename T>
 struct Node {
     T data;
@@ -13,24 +11,6 @@ struct Node {
 template <typename T>
 class List {
 public:
-    class Iterator {
-    public:
-        Iterator(Node<T>* n) : current(n) {}
-
-        Node<T>* operator->() { return current; }
-
-        Iterator& operator++() {
-            current = current->next;
-            return *this;
-        }
-
-        bool operator!=(const Iterator& other) const {
-            return current != other.current;
-        }
-    private:
-        Node<T>* current;
-    };
-
     List() {
         dummy = new Node<T>();
         dummy->next = dummy;
@@ -53,8 +33,15 @@ public:
         dummy->prev = n;
     }
 
-    Iterator begin() { return Iterator(dummy->next); }
-    Iterator end() { return Iterator(dummy); }
+    void erase(Node<T>* node) {
+        if (node == dummy) return;
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        delete node;
+    }
+
+    Node<T>* begin() { return dummy->next; }
+    Node<T>* end() { return dummy; }
 
 private:
     Node<T>* dummy;
