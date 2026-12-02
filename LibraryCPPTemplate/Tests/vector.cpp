@@ -61,6 +61,35 @@ int main()
         std::cout << vector.get(i) << " ";
     std::cout << "\n";
 
+    MyVector refVector;
+
+    refVector.set(0, 10);
+    refVector.get(0) = 20;
+
+    if (refVector.get(0) != 20) {
+        std::cout << "Invalid reference\n";
+        return 1;
+    }
+
+    const MyVector& constVector = refVector;
+
+    if (constVector.get(0) != 20) {
+        std::cout << "Invalid const get\n";
+        return 1;
+    }
+
+    try {
+        refVector.get(1);
+        std::cout << "Invalid index error\n";
+        return 1;
+    } catch (const std::out_of_range&) {}
+
+    try {
+        constVector.get(1);
+        std::cout << "Invalid const index error\n";
+        return 1;
+    } catch (const std::out_of_range&) {}
+
     // Performance test
     for (int i = 1 ; i <= 10000000 ; ++i)
     {

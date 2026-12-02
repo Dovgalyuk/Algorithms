@@ -2,6 +2,7 @@
 #define VECTOR_TEMPLATE_H
 
 #include <cstddef>
+#include <stdexcept>
 
 template <typename Data> class Vector
 {
@@ -44,7 +45,14 @@ public:
     // Retrieves vector element with the specified index
     Data get(size_t index) const
     {
-        if (index >= count) return Data{};
+        if (index >= count) throw std::out_of_range("invalid index");
+
+        return data[index];
+    }
+
+    Data& get(size_t index)
+    {
+        if (index >= count) throw std::out_of_range("invalid index");
 
         return data[index];
     }
