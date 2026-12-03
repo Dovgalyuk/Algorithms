@@ -17,10 +17,10 @@ public:
     };
 
     struct EdgeIterator {
-        Node<Edge>* node;
-        EdgeIterator(Node<Edge>* n = nullptr) : node(n) {}
-        Edge* operator->() { return &node->data; }
-        Edge& operator*() { return node->data; }
+        const Node<Edge>* node;
+        EdgeIterator(const Node<Edge>* n = nullptr) : node(n) {}
+        const Edge* operator->() const { return &node->data; }
+        const Edge& operator*() const { return node->data; }
         EdgeIterator& operator++() { node = node->next; return *this; }
         bool operator!=(const EdgeIterator& o) const { return node != o.node; }
         bool operator==(const EdgeIterator& o) const { return node == o.node; }
@@ -65,14 +65,14 @@ public:
 
     bool has_edge(size_t from, size_t to) const {
         if (from >= size()) return false;
-        for (Node<Edge>* it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next)
+        for (const Node<Edge>* it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next)
             if (it->data.to == to) return true;
         return false;
     }
 
     E get_edge_data(size_t from, size_t to) const {
         if (from >= size()) return E();
-        for (Node<Edge>* it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next)
+        for (const Node<Edge>* it = verts[from].edges.begin(); it != verts[from].edges.end(); it = it->next)
             if (it->data.to == to) return it->data.weight;
         return E();
     }
