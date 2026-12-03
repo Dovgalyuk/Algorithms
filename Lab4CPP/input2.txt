@@ -1,0 +1,9 @@
+4
+Source Alpha Beta Sink
+5
+Source Alpha 10
+Source Beta 10
+Alpha Beta 1
+Alpha Sink 10
+Beta Sink 10
+Source Sink
