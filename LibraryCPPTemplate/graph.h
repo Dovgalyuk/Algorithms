@@ -16,7 +16,6 @@ public:
         Edge(size_t t = 0, const E& w = E()) : to(t), weight(w) {}
     };
 
-    // итератор по соседям вершины — просто обёртка над узлом списка
     struct EdgeIterator {
         Node<Edge>* node;
         EdgeIterator(Node<Edge>* n = nullptr) : node(n) {}
