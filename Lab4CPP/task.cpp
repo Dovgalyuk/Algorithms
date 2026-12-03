@@ -1,6 +1,5 @@
 #include <string>
 #include "task.h"
-#include "priorityQueue.h"
 #include <ostream>
 
 int find_id(const VectorString& names, const std::string& name) {
@@ -14,7 +13,7 @@ int find_id(const VectorString& names, const std::string& name) {
 }
 
 void add_neighbors(GraphPrim& graph,
-                   PriorityQueue<PrimEdge>& queue,
+                   PrQueue& queue,
                    const size_t id) {
     GraphPrim::Iterator it = graph.neighbors(id);
 
@@ -34,7 +33,7 @@ void add_neighbors(GraphPrim& graph,
 }
 
 VectorPrim solve(GraphPrim& graph, const size_t start) {
-    PriorityQueue<PrimEdge> queue;
+    PrQueue queue;
     VectorPrim result;
 
     graph.set_vertex_value(start, true);

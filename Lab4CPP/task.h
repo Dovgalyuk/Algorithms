@@ -4,6 +4,7 @@
 #include <string>
 #include "graph.h"
 #include "vector.h"
+#include "priorityQueue.h"
 
 struct PrimEdge {
     size_t from;
@@ -18,6 +19,7 @@ struct PrimEdge {
 using GraphPrim = Graph<bool, int>;
 using VectorPrim = Vector<PrimEdge>;
 using VectorString = Vector<std::string>;
+using PrQueue = PriorityQueue<PrimEdge>;
 
 int find_id(const VectorString& names, const std::string& name);
 
