@@ -46,12 +46,12 @@ Data list_item_data(const ListItem *item)
 
 ListItem *list_item_next(ListItem *item)
 {
-    return item->next->is_sentinel ? nullptr : item->next;
+    return item->next;
 }
 
 ListItem *list_item_prev(ListItem *item)
 {
-    return item->prev->is_sentinel ? nullptr : item->prev;
+    return item->prev;
 }
 
 ListItem *list_insert(List *list, Data data)
@@ -73,21 +73,18 @@ ListItem *list_insert_after(List *list, ListItem *item, Data data)
 
 ListItem *list_erase_first(List *list)
 {
-    return list_erase_next(list, nullptr);
+    return list_erase_next(list, &list->sentinel);
 }
 
 ListItem *list_erase_next(List *list, ListItem *item)
 {
-    if (!item)
-        item = &list->sentinel;
-
     ListItem *erased = item->next;
     if (erased->is_sentinel)
-        return nullptr;
+        return &list->sentinel;
 
     ListItem *next = erased->next;
     item->next = next;
     next->prev = item;
     delete erased;
-    return next->is_sentinel ? nullptr : next;
+    return next;
 }
