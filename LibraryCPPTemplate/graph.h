@@ -89,9 +89,13 @@ public:
         {
             temp.vertices.set(i, vertices.get(i));
 
-            Vector<Cell> row = matrix.get(i);
+            Vector<Cell> oldRow = matrix.get(i);
+            Vector<Cell> newRow = temp.matrix.get(i);
+
             for (size_t j = 0; j < limit; ++j)
-                temp.matrix.get(i).set(j, row.get(j));
+                newRow.set(j, oldRow.get(j));
+
+            temp.matrix.set(i, newRow);
         }
 
         *this = temp;
@@ -104,7 +108,14 @@ public:
         for (size_t i = 0; i < count; ++i)
         {
             temp.vertices.set(i, vertices.get(i));
-            temp.matrix.set(i, matrix.get(i));
+
+            Vector<Cell> oldRow = matrix.get(i);
+            Vector<Cell> newRow = temp.matrix.get(i);
+
+            for (size_t j = 0; j < count; ++j)
+                newRow.set(j, oldRow.get(j));
+
+            temp.matrix.set(i, newRow);
         }
 
         temp.vertices.set(count, data);
