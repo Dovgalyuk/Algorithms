@@ -56,7 +56,7 @@ int main(int argc, char** argv) {
         else if (file.find("zigzag") != std::string::npos) pattern = "zigzag";
         else if (file.find("random") != std::string::npos) pattern = "random";
 
-        for (size_t N : {10000, 100000, 1000000}) {
+        for (size_t N : {1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000}) {
             if (N > data.size()) continue;
 
             double t_splay = measure([&]() {

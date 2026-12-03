@@ -119,8 +119,9 @@ void SplaySet::clear() {
 }
 
 SplaySet::Iterator SplaySet::begin() const {
-    std::vector<Node*> s;
     Node* n = root_;
-    while (n) { s.push_back(n); n = n->left; }
-    return Iterator(std::move(s));
+    while (n && n->left) {
+        n = n->left;
+    }
+    return Iterator(n);
 }

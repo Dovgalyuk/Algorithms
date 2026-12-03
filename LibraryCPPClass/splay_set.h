@@ -15,26 +15,36 @@ class SplaySet {
 public:
     class Iterator {
         friend class SplaySet;
-        std::vector<Node*> stack_;
-        explicit Iterator(std::vector<Node*> s) : stack_(std::move(s)) {}
-    public:
-        Iterator() = default;
+        Node* current_;
 
-        const std::string& operator*() const { return stack_.back()->value; }
-        const std::string* operator->() const { return &stack_.back()->value; }
+        explicit Iterator(Node* n) : current_(n) {}
+
+    public:
+        Iterator() : current_(nullptr) {}
+
+        const std::string& operator*() const { return current_->value; }
+        const std::string* operator->() const { return &current_->value; }
 
         Iterator& operator++() {
-            Node* n = stack_.back();
-            stack_.pop_back();
-            Node* r = n->right;
-            while (r) { stack_.push_back(r); r = r->left; }
+            if (!current_) return *this;
+            if (current_->right) {
+                current_ = current_->right;
+                while (current_->left) {
+                    current_ = current_->left;
+                }
+            }
+            else {
+                Node* p = current_->parent;
+                while (p && current_ == p->right) {
+                    current_ = p;
+                    p = p->parent;
+                }
+                current_ = p;
+            }
             return *this;
         }
-        bool operator==(const Iterator& o) const {
-            if (stack_.empty() && o.stack_.empty()) return true;
-            if (stack_.empty() != o.stack_.empty()) return false;
-            return stack_.back() == o.stack_.back();
-        }
+
+        bool operator==(const Iterator& o) const { return current_ == o.current_; }
         bool operator!=(const Iterator& o) const { return !(*this == o); }
     };
 
