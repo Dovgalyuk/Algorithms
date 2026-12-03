@@ -1,82 +1,83 @@
-#ifndef LIST_TEMPLATE_H
-#define LIST_TEMPLATE_H
+#ifndef LIST_H
+#define LIST_H
 
-template <typename Data> class List
-{
+template <typename T>
+struct Node {
+    T data;
+    Node* next;
+    Node* prev;
+};
+
+template <typename T>
+class List {
 public:
-    class Item
-    {
-    public:
-        Item *next() { return nullptr; }
-        Item *prev() { return nullptr; }
-        Data data() const { return Data(); }
-    private:
-        // internal data here
-    };
-
-    // Creates new list
-    List()
-    {
+    List() {
+        dummy = new Node<T>();
+        dummy->next = dummy;
+        dummy->prev = dummy;
     }
 
-    // copy constructor
-    List(const List &a)
-    {
+    List(const List& other) {
+        dummy = new Node<T>();
+        dummy->next = dummy;
+        dummy->prev = dummy;
+        Node<T>* cur = other.dummy->next;
+        while (cur != other.dummy) {
+            push_back(cur->data);
+            cur = cur->next;
+        }
     }
 
-    // assignment operator
-    List &operator=(const List &a)
-    {
+    List& operator=(const List& other) {
+        if (this != &other) {
+            Node<T>* cur = dummy->next;
+            while (cur != dummy) {
+                Node<T>* next = cur->next;
+                delete cur;
+                cur = next;
+            }
+            dummy->next = dummy;
+            dummy->prev = dummy;
+
+            cur = other.dummy->next;
+            while (cur != other.dummy) {
+                push_back(cur->data);
+                cur = cur->next;
+            }
+        }
         return *this;
     }
 
-    // Destroys the list and frees the memory
-    ~List()
-    {
+    ~List() {
+        Node<T>* cur = dummy->next;
+        while (cur != dummy) {
+            Node<T>* next = cur->next;
+            delete cur;
+            cur = next;
+        }
+        delete dummy;
     }
 
-    // Retrieves the first item from the list
-    Item *first()
-    {
-        return nullptr;
+    void push_back(const T& val) {
+        Node<T>* n = new Node<T>{ val, dummy, dummy->prev };
+        dummy->prev->next = n;
+        dummy->prev = n;
     }
 
-    // Retrieves the last item of the list
-    Item *last()
-    {
-        return nullptr;
+    void erase(Node<T>* node) {
+        if (node == dummy) return;
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        delete node;
     }
 
-    // Inserts new list item into the beginning
-    Item *insert(Data data)
-    {
-        return nullptr;
-    }
+    Node<T>* begin() { return dummy->next; }
+    Node<T>* end() { return dummy; }
+    const Node<T>* begin() const { return dummy->next; }
+    const Node<T>* end() const { return dummy; }
 
-    // Inserts new list item after the specified item
-    // Inserts first element if item is null
-    Item *insert_after(Item *item, Data data)
-    {
-        return nullptr;
-    }
-
-    // Deletes the first list item.
-    // Returns pointer to the item next to the deleted one.
-    Item *erase_first()
-    {
-        return nullptr;
-    }
-
-    // Deletes the list item following the specified one.
-    // Deletes the first element when item is null.
-    // Returns pointer to the item next to the deleted one.
-    // Should be O(1)
-    Item *erase_next(Item *item)
-    {
-        return nullptr;
-    }
 private:
-    // private data should be here
+    Node<T>* dummy;
 };
 
 #endif
