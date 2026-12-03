@@ -17,10 +17,13 @@ struct FlowEdge
 };
 
 typedef Graph<int, FlowEdge> FlowGraph;
+typedef unordered_map<string, size_t> NameToIdMap;
+typedef vector<size_t> ParentList;
+typedef vector<char> VisitedList;
 
 constexpr size_t INVALID_VERTEX = numeric_limits<size_t>::max();
 
-size_t get_or_add_vertex(FlowGraph &graph, unordered_map<string, size_t> &name_to_id, const string &name)
+size_t get_or_add_vertex(FlowGraph &graph, NameToIdMap &name_to_id, const string &name)
 {
     auto it = name_to_id.find(name);
     if (it != name_to_id.end())
@@ -32,8 +35,8 @@ size_t get_or_add_vertex(FlowGraph &graph, unordered_map<string, size_t> &name_t
 }
 
 int dfs(FlowGraph &graph, size_t u, size_t sink,
-        int pushed, vector<size_t> &parent,
-        vector<char> &visited)
+        int pushed, ParentList &parent,
+        VisitedList &visited)
 {
     if (u == sink)
         return pushed;
@@ -64,8 +67,8 @@ int ford_fulkerson(FlowGraph &graph, size_t source, size_t sink)
 
     size_t n = graph.vertex_count();
     int max_flow = 0;
-    vector<size_t> parent(n, INVALID_VERTEX);
-    vector<char> visited(n, 0);
+    ParentList parent(n, INVALID_VERTEX);
+    VisitedList visited(n, 0);
     int bottleneck;
 
     do
@@ -110,7 +113,7 @@ int main(int argc, char **argv)
     }
 
     FlowGraph graph;
-    unordered_map<string, size_t> name_to_id;
+    NameToIdMap name_to_id;
     size_t source = get_or_add_vertex(graph, name_to_id, source_name);
     size_t sink = get_or_add_vertex(graph, name_to_id, sink_name);
 

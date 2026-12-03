@@ -16,11 +16,16 @@ public:
         EdgeData data{};
     };
 
+    typedef List<Edge> EdgeList;
+
     struct Vertex
     {
         VertexData data{};
-        List<Edge> edges;
+        EdgeList edges;
     };
+
+    typedef std::vector<Vertex> VertexList;
+    typedef std::vector<VertexData> VertexDataList;
 
     class NeighborIterator
     {
@@ -220,15 +225,7 @@ public:
 
     EdgeData &get_edge_data(size_t from, size_t to)
     {
-        if (!has_vertex(from) || !has_vertex(to))
-            throw std::runtime_error("Vertex not found");
-
-        for (auto item = vertices[from].edges.first(); item; item = item->next())
-        {
-            if (item->data().to == to)
-                return item->data().data;
-        }
-        throw std::runtime_error("Edge not found");
+        return const_cast<EdgeData &>(static_cast<const Graph &>(*this).get_edge_data(from, to));
     }
 
     const EdgeData &get_edge_data(size_t from, size_t to) const
@@ -263,9 +260,9 @@ public:
         return vertices[index].data;
     }
 
-    std::vector<VertexData> get_all_vertex_data() const
+    VertexDataList get_all_vertex_data() const
     {
-        std::vector<VertexData> result;
+        VertexDataList result;
         result.reserve(vertices.size());
         for (const auto &vertex : vertices)
             result.push_back(vertex.data);
@@ -309,7 +306,7 @@ public:
     }
 
 private:
-    std::vector<Vertex> vertices;
+    VertexList vertices;
 };
 
 #endif
