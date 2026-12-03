@@ -1,0 +1,15 @@
+5 8
+Hub 0
+L1 0
+L2 0
+L3 0
+L4 0
+Hub L1 5
+L1 Hub 5
+Hub L2 1
+L2 Hub 1
+Hub L3 4
+L3 Hub 4
+Hub L4 2
+L4 Hub 2
+L3
