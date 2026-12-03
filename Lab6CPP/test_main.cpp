@@ -6,24 +6,22 @@
 #include <random>
 #include "solver.h"
 
-#ifdef TEST_BRUTE
-    #define ALGO_NAME "Brute Force"
-    #define SOLVE_FUNC solveBrute
-    #define EXPR_FUNC getOptimalExpressionBrute
-#else
-    #define ALGO_NAME "Dynamic Programming"
-    #define SOLVE_FUNC solveDP
-    #define EXPR_FUNC getOptimalExpression
+#ifndef ALGO_NAME
+#define ALGO_NAME "Unknown Algorithm"
 #endif
 
-static void testCase(const std::string& s, Int expected) {
+using SolveFunc = Int(*)(const std::vector<Int>&, const std::vector<char>&);
+using ExprFunc = std::string(*)(const std::vector<Int>&, const std::vector<char>&);
+
+static void testCase(const std::string& s, Int expected, SolveFunc solve, ExprFunc getExpr) {
     std::vector<Int> nums;
     std::vector<char> ops;
     parseExpression(s, nums, ops);
-    Int val = SOLVE_FUNC(nums, ops);
+    
+    Int val = solve(nums, ops);
     assert(val == expected);
     
-    std::string expr = EXPR_FUNC(nums, ops);
+    std::string expr = getExpr(nums, ops);
     Int evalResult = evaluateExpression(expr);
     assert(evalResult == expected);
     
@@ -35,14 +33,25 @@ static void testCase(const std::string& s, Int expected) {
 int main() {
     std::cout << "Testing " << ALGO_NAME << "...\n";
 
-    testCase("1+2-3*4", 0);
-    testCase("5-3-10", 12);
-    testCase("1-2-3", 2);
-    testCase("1+2+3+4", 10);
-    testCase("2*3-4+5", 8);
-    testCase("0", 0);
-    testCase("7", 7);
-    testCase("10-20*3", -30);
+    SolveFunc solve;
+    ExprFunc getExpr;
+
+#ifdef TEST_BRUTE
+    solve = solveBrute;
+    getExpr = getOptimalExpressionBrute;
+#else
+    solve = solveDP;
+    getExpr = getOptimalExpression;
+#endif
+
+    testCase("1+2-3*4", 0, solve, getExpr);
+    testCase("5-3-10", 12, solve, getExpr);
+    testCase("1-2-3", 2, solve, getExpr);
+    testCase("1+2+3+4", 10, solve, getExpr);
+    testCase("2*3-4+5", 8, solve, getExpr);
+    testCase("0", 0, solve, getExpr);
+    testCase("7", 7, solve, getExpr);
+    testCase("10-20*3", -30, solve, getExpr);
 
 #ifndef TEST_BRUTE
     std::mt19937 rng(123);
