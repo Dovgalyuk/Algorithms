@@ -45,7 +45,7 @@ ListItem *list_first(List *list)
 ListItem *list_last(List *list)
 {
     if (!list || list->dummy.prev == &list->dummy) return nullptr;
-    return list->dummy.prev;return NULL;
+    return list->dummy.prev;
 }
 
 Data list_item_data(const ListItem *item)
@@ -68,7 +68,10 @@ ListItem *list_item_prev(ListItem *item)
 
 ListItem *list_insert(List *list, Data data)
 {
-    return list_insert_after(list, nullptr, data);
+    if (!list)
+        throw std::invalid_argument("List is null");
+
+    return list_insert_after(list, &list->dummy, data);
 }
 
 ListItem *list_insert_after(List *list, ListItem *item, Data data)
@@ -84,7 +87,10 @@ ListItem *list_insert_after(List *list, ListItem *item, Data data)
 
 ListItem *list_erase_first(List *list)
 {
-    return list_erase_next(list, nullptr);
+    if (!list)
+        throw std::invalid_argument("List is null");
+
+    return list_erase_next(list, &list->dummy);
 }
 
 ListItem *list_erase_next(List *list, ListItem *item)

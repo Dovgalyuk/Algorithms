@@ -5,10 +5,11 @@
 #include <string>
 #include <cstdio>
 
-using Maze = std::vector<std::string>;
+typedef std::vector<std::string> Maze;
+typedef std::vector<int> Parent;
 
 bool readMaze(FILE* input, Maze& maze);
-int findStart(const Maze& maze);
+int findCell(const Maze& maze, char symbol);
 bool findPath(const Maze& maze, int start, std::vector<int>& parent);
 void restorePath(Maze& maze, int start, int finish, const std::vector<int>& parent);
 void printMaze(const Maze& maze);

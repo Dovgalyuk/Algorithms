@@ -22,12 +22,13 @@ bool readMaze(FILE* input, Maze& maze) {
     return !maze.empty();
 }
 
-int findStart(const Maze& maze) {
+int findCell(const Maze& maze, char symbol)
+{
     int width = maze[0].size();
 
     for (int i = 0; i < (int)maze.size(); i++) {
         for (int j = 0; j < width; j++) {
-            if (maze[i][j] == 'X')
+            if (maze[i][j] == symbol)
                 return i * width + j;
         }
     }
@@ -35,7 +36,8 @@ int findStart(const Maze& maze) {
     return -1;
 }
 
-bool checkCell(const Maze& maze, int row, int col, const std::vector<bool>& visited) {
+bool checkCell(const Maze& maze, int row, int col, const Parent& parent)
+{
     int height = maze.size();
     int width = maze[0].size();
 
@@ -45,22 +47,20 @@ bool checkCell(const Maze& maze, int row, int col, const std::vector<bool>& visi
     if (maze[row][col] == '#')
         return false;
 
-    if (visited[row * width + col])
+    if (parent[row * width + col] != -1)
         return false;
 
     return true;
 }
 
-bool findPath(const Maze& maze, int start, std::vector<int>& parent) {
-    int height = maze.size();
+bool findPath(const Maze& maze, int start, Parent& parent)
+{
     int width = maze[0].size();
-
-    std::vector<bool> visited(height * width, false);
 
     Queue* queue = queue_create();
 
     queue_insert(queue, start);
-    visited[start] = true;
+    parent[start] = start;
 
     int dr[] = {-1, 1, 0, 0};
     int dc[] = {0, 0, -1, 1};
@@ -83,12 +83,11 @@ bool findPath(const Maze& maze, int start, std::vector<int>& parent) {
             int newRow = row + dr[i];
             int newCol = col + dc[i];
 
-            if (!checkCell(maze, newRow, newCol, visited))
+            if (!checkCell(maze, newRow, newCol, parent))
                 continue;
 
             int next = newRow * width + newCol;
 
-            visited[next] = true;
             parent[next] = current;
 
             queue_insert(queue, next);

@@ -1,10 +1,10 @@
 #include "maze.h"
 
 #include <iostream>
-#include <vector>
 #include <cstdio>
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv)
+{
     if (argc < 2)
         return 1;
 
@@ -22,27 +22,13 @@ int main(int argc, char** argv) {
 
     fclose(input);
 
-    int start = findStart(maze);
+    int start = findCell(maze, 'X');
+    int finish = findCell(maze, 'Y');
 
-    if (start == -1)
+    if (start == -1 || finish == -1)
         return 1;
 
-    int width = maze[0].size();
-    int height = maze.size();
-
-    int finish = -1;
-
-    for (int i = 0; i < height; i++) {
-        for (int j = 0; j < width; j++) {
-            if (maze[i][j] == 'Y')
-                finish = i * width + j;
-        }
-    }
-
-    if (finish == -1)
-        return 1;
-
-    std::vector<int> parent(height * width, -1);
+    Parent parent(maze.size() * maze[0].size(), -1);
 
     if (!findPath(maze, start, parent)) {
         std::cout << "IMPOSSIBLE\n";
