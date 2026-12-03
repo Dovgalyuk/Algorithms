@@ -22,4 +22,4 @@
 
 add_executable(TestGraphCPPTemplate graph.cpp)
 target_include_directories(TestGraphCPPTemplate PUBLIC ..)
-add_test(NAME TestGraphCPPTemplate COMMAND TestGraphCPPTemplate)
+add_test(TestGraphCPPTemplate TestGraphCPPTemplate)

@@ -27,8 +27,6 @@ private:
     EdgeVector edges;
     VertexVector marks;
     size_t vertex_count;
-    size_t rows;
-    size_t columns;
 
     size_t index(size_t from, size_t to) const
     {
@@ -88,18 +86,13 @@ public:
     Graph(size_t count)
     {
         vertex_count = count;
-        rows = 0;
-        columns = 0;
-
         edges.resize(count * count);
         marks.resize(count);
     }
 
     Graph(size_t row_count, size_t column_count)
     {
-        rows = row_count;
-        columns = column_count;
-        vertex_count = rows * columns;
+        vertex_count = row_count * column_count;
 
         edges.resize(vertex_count * vertex_count);
         marks.resize(vertex_count);
@@ -128,8 +121,6 @@ public:
         marks.set(old_count, mark);
 
         vertex_count = new_count;
-        rows = 0;
-        columns = 0;
 
         return old_count;
     }
@@ -257,9 +248,6 @@ public:
         edges = new_edges;
         marks = new_marks;
         vertex_count = new_count;
-
-        rows = 0;
-        columns = 0;
     }
 
     NeighborIterator neighbors(size_t vertex) const

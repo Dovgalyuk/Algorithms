@@ -2,7 +2,7 @@
 #include <cstdlib>
 #include <sstream>
 
-#include "../graph.h"
+#include "graph.h"
 
 void check(bool condition)
 {
