@@ -1,0 +1,47 @@
+cmake_minimum_required(VERSION 3.15)
+
+add_executable(Prim prim.cpp)
+target_include_directories(Prim PUBLIC ../LibraryCPPTemplate)
+
+function(add_prim_test name file expected)
+    add_test(NAME ${name} COMMAND Prim ${CMAKE_CURRENT_SOURCE_DIR}/${file})
+    set_tests_properties(${name} PROPERTIES PASS_REGULAR_EXPRESSION "${expected}" TIMEOUT 10)
+endfunction()
+
+# Обычные графы: проверяем суммарный вес дерева
+add_prim_test(PrimExample input_example.txt "Total weight: 11\n")
+add_prim_test(PrimExampleStartE input_example_start_e.txt "Total weight: 11\n")
+add_prim_test(PrimSquare input_square.txt "Total weight: 6\n")
+add_prim_test(PrimSingleVertex input_single_vertex.txt "Total weight: 0\n")
+add_prim_test(PrimTwoVertices input_two_vertices.txt "Total weight: 7\n")
+add_prim_test(PrimTriangleEqual input_triangle_equal.txt "Total weight: 2\n")
+add_prim_test(PrimLine input_line.txt "Total weight: 12\n")
+add_prim_test(PrimLineStartInMiddle input_line_start_c.txt "Total weight: 12\n")
+add_prim_test(PrimCycle input_cycle.txt "Total weight: 6\n")
+add_prim_test(PrimNegativeWeights input_negative_weights.txt "Total weight: -1\n")
+add_prim_test(PrimComplete4 input_complete4.txt "Total weight: 11\n")
+add_prim_test(PrimStarFromLeaf input_star.txt "Total weight: 12\n")
+add_prim_test(PrimLongNames input_cities.txt "Total weight: 1150\n")
+add_prim_test(PrimGrid input_grid.txt "Total weight: 15\n")
+add_prim_test(PrimEqualWeights input_equal_square.txt "Total weight: 15\n")
+add_prim_test(PrimLargeGraph input_large.txt "Total weight: 460\n")
+add_prim_test(PrimDuplicateEdgeIgnored input_duplicate_edge.txt "Total weight: 5\n")
+
+# Несвязные графы и ошибки во входных данных: проверяем сообщение
+add_prim_test(PrimDisconnected input_disconnected.txt "not connected")
+add_prim_test(PrimDisconnectedOtherStart input_disconnected_start_c.txt "not connected")
+add_prim_test(PrimIsolatedVertex input_isolated_vertex.txt "not connected")
+add_prim_test(PrimOneDirectionOnly input_one_direction.txt "not connected")
+add_prim_test(PrimStartNotInGraph input_missing_start.txt "no such vertex")
+add_prim_test(PrimNoStartVertex input_no_start.txt "start vertex is missing")
+add_prim_test(PrimNegativeVertexCount input_negative_count.txt "bad input")
+add_prim_test(PrimEmptyFile input_empty.txt "bad input")
+add_prim_test(PrimBadVertexLabel input_bad_label.txt "bad vertex")
+add_prim_test(PrimEdgeToUnknownVertex input_unknown_vertex_in_edge.txt "no such vertex")
+add_prim_test(PrimTruncatedEdges input_truncated.txt "bad edge")
+
+# Ошибки запуска: нет аргумента и нет файла
+add_test(NAME PrimNoArguments COMMAND Prim)
+set_tests_properties(PrimNoArguments PROPERTIES PASS_REGULAR_EXPRESSION "Usage" TIMEOUT 10)
+add_test(NAME PrimMissingFile COMMAND Prim ${CMAKE_CURRENT_SOURCE_DIR}/no_such_file.txt)
+set_tests_properties(PrimMissingFile PROPERTIES PASS_REGULAR_EXPRESSION "cannot open file" TIMEOUT 10)

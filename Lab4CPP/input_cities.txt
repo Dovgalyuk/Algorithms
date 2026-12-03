@@ -1,0 +1,11 @@
+3 6
+Moscow 0
+Kazan 0
+Samara 0
+Moscow Kazan 800
+Kazan Moscow 800
+Kazan Samara 350
+Samara Kazan 350
+Moscow Samara 1000
+Samara Moscow 1000
+Moscow

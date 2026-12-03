@@ -1,0 +1,16 @@
+4 10
+P 0
+Q 0
+R 0
+S 0
+P Q 2
+Q P 2
+Q R 3
+R Q 3
+R S 1
+S R 1
+S P 4
+P S 4
+P R 5
+R P 5
+R

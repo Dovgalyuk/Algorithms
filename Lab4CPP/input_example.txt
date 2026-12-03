@@ -1,0 +1,21 @@
+5 14
+A 0
+B 0
+C 0
+D 0
+E 0
+A B 4
+B A 4
+A C 1
+C A 1
+B C 2
+C B 2
+B D 5
+D B 5
+C D 8
+D C 8
+C E 10
+E C 10
+D E 3
+E D 3
+A
