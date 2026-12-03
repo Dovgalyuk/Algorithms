@@ -23,3 +23,4 @@
 add_executable(TestGraphCPPTemplate graph.cpp)
 target_include_directories(TestGraphCPPTemplate PUBLIC ..)
 add_test(NAME TestGraphCPPTemplate COMMAND TestGraphCPPTemplate)
+set_tests_properties(TestGraphCPPTemplate PROPERTIES TIMEOUT 10)
