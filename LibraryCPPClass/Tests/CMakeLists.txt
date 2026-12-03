@@ -14,6 +14,10 @@ target_link_libraries(TestQueueCPPClass LibraryCPPClass)
 add_test(TestQueueCPPClass TestQueueCPPClass)
 set_tests_properties(TestQueueCPPClass PROPERTIES TIMEOUT 10)
 
+add_executable(SplayTest test.cpp)
+target_link_libraries(SplayTest PRIVATE LibraryCPPClass)
+add_test(NAME CONTAINER_TEST COMMAND SplayTest)
+
 add_executable(TestStackCPPClass stack.cpp)
 target_include_directories(TestStackCPPClass PUBLIC ..)
 target_link_libraries(TestStackCPPClass LibraryCPPClass)

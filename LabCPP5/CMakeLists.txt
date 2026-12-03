@@ -7,15 +7,10 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-add_library(SplayLib STATIC splay_set.cpp)
-target_include_directories(SplayLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-
 add_executable(GenSplayData generator.cpp)
-add_executable(SplayTest test.cpp)
 add_executable(SplayBenchmark benchmark.cpp)
 
-target_link_libraries(SplayTest PRIVATE SplayLib)
-target_link_libraries(SplayBenchmark PRIVATE SplayLib)
+target_link_libraries(SplayBenchmark PRIVATE LibraryCPPClass)
 
 set(DATA "${CMAKE_CURRENT_BINARY_DIR}/data")
 file(MAKE_DIRECTORY "${DATA}")
@@ -27,8 +22,6 @@ add_test(NAME GEN_desc COMMAND GenSplayData "${DATA}/mixed_desc.txt" 20000 desc)
 add_test(NAME GEN_zigzag COMMAND GenSplayData "${DATA}/mixed_zigzag.txt" 20000 zigzag)
 add_test(NAME GEN_random COMMAND GenSplayData "${DATA}/mixed_random.txt" 20000 random)
 set_tests_properties(GEN_asc GEN_desc GEN_zigzag GEN_random PROPERTIES FIXTURES_SETUP gen)
-
-add_test(NAME CONTAINER_TEST COMMAND SplayTest)
 
 add_test(NAME BENCHMARK COMMAND SplayBenchmark --out "${CMAKE_CURRENT_BINARY_DIR}/benchmark.csv" "${DATA}/mixed_random.txt")
 set_tests_properties(BENCHMARK PROPERTIES FIXTURES_REQUIRED gen)
