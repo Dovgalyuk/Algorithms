@@ -1,0 +1,4 @@
+Total weight: 6
+B - C (1)
+D - A (2)
+C - D (3)

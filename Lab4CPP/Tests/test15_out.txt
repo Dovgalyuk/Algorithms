@@ -1,0 +1,6 @@
+Total weight: 30
+C - E (4)
+A - D (5)
+D - F (6)
+A - B (7)
+B - C (8)

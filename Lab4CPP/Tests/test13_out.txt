@@ -1,0 +1,4 @@
+Total weight: -4
+P - Q (-5)
+R - S (-1)
+Q - R (2)

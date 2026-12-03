@@ -1,0 +1,7 @@
+3 5
+X Y Z
+X X 1
+X Y 8
+Y X 3
+Y Z 5
+Z Y 9

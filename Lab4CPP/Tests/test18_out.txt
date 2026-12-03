@@ -1,0 +1,7 @@
+Total weight: 66
+S6 - Hub (2)
+Hub - S3 (5)
+S4 - Hub (9)
+S2 - Hub (12)
+Hub - S1 (17)
+Hub - S5 (21)

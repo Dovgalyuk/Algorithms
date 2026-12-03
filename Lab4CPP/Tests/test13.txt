@@ -1,0 +1,7 @@
+4 5
+P Q R S
+P Q -5
+Q R 2
+R S -1
+P S 4
+Q S 7

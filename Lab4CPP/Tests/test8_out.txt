@@ -1,0 +1,3 @@
+Total weight: 3
+Alpha - Beta (1)
+Beta - Gamma (2)

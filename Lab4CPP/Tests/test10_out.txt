@@ -1,0 +1,4 @@
+Total weight: 6
+SPb - Kazan (1)
+Moscow - Kazan (2)
+Kazan - Sochi (3)
