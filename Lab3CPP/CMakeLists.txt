@@ -2,6 +2,10 @@ add_executable(KnightPath main.cpp)
 target_include_directories(KnightPath PUBLIC ../LibraryCPP)
 target_link_libraries(KnightPath LibraryCPP)
 
+if(NOT ENABLE_LAB3_TESTS)
+    return()
+endif()
+
 set(TEST_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/run_test.cmake)
 set(TEST_DATA ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 

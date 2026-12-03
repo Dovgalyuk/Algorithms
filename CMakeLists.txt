@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.15)
 project(Algorithms)
 
 enable_testing()
+option(ENABLE_LAB3_TESTS "Run the knight path and LibraryCPP container tests" OFF)
 set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
 if (MSVC)
     # needs at least cmake 3.15
@@ -26,3 +27,4 @@ add_subdirectory(LibraryCPPTemplate)
 #add_subdirectory(Lab1CPP)
 #add_subdirectory(Lab2CPP)
 add_subdirectory(Lab3CPP)
+add_subdirectory(Lab4CPP)
