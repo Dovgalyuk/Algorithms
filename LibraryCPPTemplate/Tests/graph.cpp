@@ -138,17 +138,6 @@ int main()
         return 1;
     }
 
-    // проверка конструктора сетки (2x3)
-    MyGraph grid(2, 3);
-    if (grid.vertexCount() != 6 ||
-        !grid.hasEdge(0, 1) || !grid.hasEdge(1, 0) ||
-        !grid.hasEdge(0, 3) || !grid.hasEdge(3, 0) ||
-        grid.hasEdge(0, 2) || grid.hasEdge(2, 3))
-    {
-        cout << "Grid constructor failed\n";
-        return 1;
-    }
-
     // проверка чтения графа из потока со строковыми метками вершин
     istringstream iss("3\nS M T\n2\nS M 8\nM T 6\n");
     MyGraph fromStream;

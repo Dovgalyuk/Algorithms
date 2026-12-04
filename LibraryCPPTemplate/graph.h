@@ -101,28 +101,6 @@ public:
         }
     }
 
-    // создаёт ориентированный граф-сетку размером rows x cols с двусторонними рёбрами к соседям
-    Graph(size_t rows, size_t cols) : Graph(rows * cols)
-    {
-        for (size_t r = 0; r < rows; ++r)
-        {
-            for (size_t c = 0; c < cols; ++c)
-            {
-                size_t v = r * cols + c;
-                if (c + 1 < cols)
-                {
-                    addEdge(v, v + 1);
-                    addEdge(v + 1, v);
-                }
-                if (r + 1 < rows)
-                {
-                    addEdge(v, v + cols);
-                    addEdge(v + cols, v);
-                }
-            }
-        }
-    }
-
     // конструктор копирования
     Graph(const Graph &other)
     {

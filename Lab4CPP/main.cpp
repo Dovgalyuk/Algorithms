@@ -9,12 +9,13 @@
 using namespace std;
 
 typedef Graph<string, int> MyGraph;
+typedef Vector<size_t> IndexVector;
+typedef Vector<int> VisitedVector;
 
-namespace
+bool findAugmentingPath(const MyGraph &residual, size_t source, size_t sink, IndexVector &parent, int &pathFlow)
 {
-bool findAugmentingPath(const MyGraph &residual, size_t source, size_t sink, Vector<size_t> &parent,int &pathFlow){
     size_t n = residual.vertexCount();
-    Vector<int> visited;
+    VisitedVector visited;
     visited.resize(n);
 
     for (size_t i = 0; i < n; ++i)
@@ -23,7 +24,7 @@ bool findAugmentingPath(const MyGraph &residual, size_t source, size_t sink, Vec
         parent.set(i, MyGraph::npos);
     }
 
-    Vector<size_t> queue;
+    IndexVector queue;
     queue.resize(1);
     queue.set(0, source);
     visited.set(source, 1);
@@ -89,7 +90,7 @@ int fordFulkerson(const MyGraph &graph, size_t source, size_t sink)
         }
     }
 
-    Vector<size_t> parent;
+    IndexVector parent;
     parent.resize(n);
     int maxFlow = 0;
     int pathFlow = 0;
@@ -107,8 +108,6 @@ int fordFulkerson(const MyGraph &graph, size_t source, size_t sink)
 
     return maxFlow;
 }
-
-}// конец безымянного пространства имён
 
 int main(int argc, char **argv)
 {
