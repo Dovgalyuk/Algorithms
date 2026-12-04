@@ -1,6 +1,6 @@
 #include "splay_set.h"
-#include <cassert>
 #include <iostream>
+#include <cstdlib>
 #include <random>
 #include <vector>
 #include <algorithm>
@@ -8,28 +8,37 @@
 
 using namespace std::chrono;
 
+#define CHECK(condition) \
+    do { \
+        if (!(condition)) { \
+            std::cerr << "CHECK FAILED: " << #condition << "\n" \
+                      << "File: " << __FILE__ << ":" << __LINE__ << std::endl; \
+            std::exit(1); \
+        } \
+    } while (0)
+
 static void testBasic() {
     SplaySet c;
-    assert(c.empty());
+    CHECK(c.empty());
     c.insert("banana"); c.insert("apple"); c.insert("cherry");
-    assert(c.size() == 3);
-    assert(c.contains("apple") && c.contains("banana") && c.contains("cherry"));
-    assert(!c.contains("date"));
+    CHECK(c.size() == 3);
+    CHECK(c.contains("apple") && c.contains("banana") && c.contains("cherry"));
+    CHECK(!c.contains("date"));
 
-    assert(c.erase("banana"));
-    assert(!c.contains("banana"));
-    assert(c.size() == 2);
-    assert(!c.erase("missing"));
+    CHECK(c.erase("banana"));
+    CHECK(!c.contains("banana"));
+    CHECK(c.size() == 2);
+    CHECK(!c.erase("missing"));
 
     std::vector<std::string> v;
     for (auto it = c.begin(); it != c.end(); ++it) v.push_back(*it);
-    assert((v == std::vector<std::string>{"apple", "cherry"}));
+    CHECK((v == std::vector<std::string>{"apple", "cherry"}));
 
     c.insert("apple");
-    assert(c.size() == 2);
+    CHECK(c.size() == 2);
 
     c.clear();
-    assert(c.empty() && c.begin() == c.end());
+    CHECK(c.empty() && c.begin() == c.end());
     std::cout << "[OK] Basic operations\n";
 }
 
@@ -47,7 +56,7 @@ static void testIterationOrder() {
 
     std::vector<std::string> got;
     for (auto it = c.begin(); it != c.end(); ++it) got.push_back(*it);
-    assert(got == ref);
+    CHECK(got == ref);
     std::cout << "[OK] Iteration order (" << ref.size() << " unique)\n";
 }
 
@@ -77,7 +86,7 @@ static void testStress(size_t N) {
         << "s find=" << find << "s erase=" << erase << "s\n";
 
     if (N >= 1000000)
-        assert(ins < 180.0 && find < 180.0 && erase < 180.0);
+        CHECK(ins < 180.0 && find < 180.0 && erase < 180.0);
 }
 
 int main() {
