@@ -1,0 +1,17 @@
+file,pattern,records,splay_ms,map_ms,unordered_map_ms
+Lab5CPP/data/bench_asc.txt,asc,1000,0.478766,0.651235,0.372094
+Lab5CPP/data/bench_asc.txt,asc,10000,3.49569,6.92942,2.88136
+Lab5CPP/data/bench_asc.txt,asc,100000,35.7272,77.333,35.5695
+Lab5CPP/data/bench_asc.txt,asc,1000000,358.375,853.558,583.207
+Lab5CPP/data/bench_desc.txt,desc,1000,0.268099,0.498443,0.312227
+Lab5CPP/data/bench_desc.txt,desc,10000,2.48369,5.83525,3.23212
+Lab5CPP/data/bench_desc.txt,desc,100000,24.9095,67.6998,56.0398
+Lab5CPP/data/bench_desc.txt,desc,1000000,438.187,844.682,758.757
+Lab5CPP/data/bench_zigzag.txt,zigzag,1000,0.368877,0.545208,0.381846
+Lab5CPP/data/bench_zigzag.txt,zigzag,10000,3.52088,6.32291,4.01412
+Lab5CPP/data/bench_zigzag.txt,zigzag,100000,36.1653,73.2408,68.4532
+Lab5CPP/data/bench_zigzag.txt,zigzag,1000000,382.386,814.427,817.517
+Lab5CPP/data/bench_random.txt,random,1000,0.878943,0.507588,0.516392
+Lab5CPP/data/bench_random.txt,random,10000,11.3401,5.81473,4.11899
+Lab5CPP/data/bench_random.txt,random,100000,171.011,86.4926,70.6575
+Lab5CPP/data/bench_random.txt,random,1000000,3188.17,1573.1,828.348
