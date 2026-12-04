@@ -23,3 +23,8 @@ add_subdirectory(LibraryCPPClass)
 add_subdirectory(LibraryCPPTemplate)
 
 add_subdirectory(Lab1C)
+add_subdirectory(LabCPP1)
+add_subdirectory(LabCPP2)
+add_subdirectory(LabCPP3)
+add_subdirectory(LabCPP4)
+add_subdirectory(LabCPP5)
