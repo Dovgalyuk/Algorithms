@@ -6,10 +6,6 @@
 #include <random>
 #include "solver.h"
 
-#ifndef ALGO_NAME
-#define ALGO_NAME "Unknown Algorithm"
-#endif
-
 using SolveFunc = Int(*)(const std::vector<Int>&, const std::vector<char>&);
 using ExprFunc = std::string(*)(const std::vector<Int>&, const std::vector<char>&);
 
@@ -30,19 +26,20 @@ static void testCase(const std::string& s, Int expected, SolveFunc solve, ExprFu
     std::cout << "\n";
 }
 
-int main() {
-    std::cout << "Testing " << ALGO_NAME << "...\n";
-
+int main(int argc, char** argv) {
+    std::string algo = (argc > 1) ? argv[1] : "dp";
     SolveFunc solve;
     ExprFunc getExpr;
 
-#ifdef TEST_BRUTE
-    solve = solveBrute;
-    getExpr = getOptimalExpressionBrute;
-#else
-    solve = solveDP;
-    getExpr = getOptimalExpression;
-#endif
+    if (algo == "brute") {
+        solve = solveBrute;
+        getExpr = getOptimalExpressionBrute;
+        std::cout << "Testing Brute Force...\n";
+    } else {
+        solve = solveDP;
+        getExpr = getOptimalExpression;
+        std::cout << "Testing Dynamic Programming...\n";
+    }
 
     testCase("1+2-3*4", 0, solve, getExpr);
     testCase("5-3-10", 12, solve, getExpr);
@@ -53,29 +50,29 @@ int main() {
     testCase("7", 7, solve, getExpr);
     testCase("10-20*3", -30, solve, getExpr);
 
-#ifndef TEST_BRUTE
-    std::mt19937 rng(123);
-    for (int n = 2; n <= 8; ++n) {
-        for (int iter = 0; iter < 50; ++iter) {
-            std::vector<Int> nums;
-            std::vector<char> ops;
-            std::string s;
-            for (int i = 0; i < n; ++i) {
-                s += std::to_string(rng() % 10);
-                if (i < n - 1) {
-                    const char ops_ch[] = {'+', '-', '*'};
-                    s += ops_ch[rng() % 3];
+    if (algo != "brute") {
+        std::mt19937 rng(123);
+        for (int n = 2; n <= 8; ++n) {
+            for (int iter = 0; iter < 50; ++iter) {
+                std::vector<Int> nums;
+                std::vector<char> ops;
+                std::string s;
+                for (int i = 0; i < n; ++i) {
+                    s += std::to_string(rng() % 10);
+                    if (i < n - 1) {
+                        const char ops_ch[] = {'+', '-', '*'};
+                        s += ops_ch[rng() % 3];
+                    }
                 }
+                parseExpression(s, nums, ops);
+                Int bf = solveBrute(nums, ops);
+                Int dp = solveDP(nums, ops);
+                assert(bf == dp);
             }
-            parseExpression(s, nums, ops);
-            Int bf = solveBrute(nums, ops);
-            Int dp = solveDP(nums, ops);
-            assert(bf == dp);
         }
+        std::cout << "Stress test passed!\n";
     }
-    std::cout << "Stress test passed!\n";
-#endif
 
-    std::cout << ALGO_NAME << " tests passed!\n";
+    std::cout << "Tests passed!\n";
     return 0;
 }
