@@ -9,8 +9,7 @@ List::Item::Item() : data_(Data()), next_(nullptr), prev_(nullptr), is_dummy_(tr
     prev_ = this;
 }
 
-List::Item::Item(Data data, Item* prev, Item* next) : data_(data), next_(next), prev_(prev), is_dummy_(false) {
-}
+List::Item::Item(Data data, Item* prev, Item* next) : data_(data), next_(next), prev_(prev), is_dummy_(false) {}
 
 List::Item* List::Item::next() {
     if (next_->is_dummy_) {
@@ -40,12 +39,9 @@ const List::Item* List::Item::prev() const {
     return prev_;
 }
 
-Data List::Item::data() const {
-    return data_;
-}
+Data List::Item::data() const { return data_; }
 
-List::List() : dummy_(new Item()) {
-}
+List::List() : dummy_(new Item()) {}
 
 List::List(const List& a) : dummy_(new Item()) {
     for (const Item* it = a.first(); it != nullptr; it = it->next()) {
@@ -99,9 +95,7 @@ const List::Item* List::last() const {
     return dummy_->prev_;
 }
 
-List::Item* List::insert(Data data) {
-    return insert_after(dummy_, data);
-}
+List::Item* List::insert(Data data) { return insert_after(dummy_, data); }
 
 List::Item* List::insert_after(Item* item, Data data) {
     Item* target = (item == nullptr) ? dummy_ : item;
@@ -112,9 +106,7 @@ List::Item* List::insert_after(Item* item, Data data) {
     return new_item;
 }
 
-List::Item* List::erase_first() {
-    return erase_next(dummy_);
-}
+List::Item* List::erase_first() { return erase_next(dummy_); }
 
 List::Item* List::erase_next(Item* item) {
     Item* target = (item == nullptr) ? dummy_ : item;

@@ -1,8 +1,6 @@
 #include "queue.h"
 
-void Queue::insert(Data data) {
-    list_.insert_after(list_.last(), data);
-}
+void Queue::insert(Data data) { list_.insert_after(list_.last(), data); }
 
 Data Queue::get() const {
     const List::Item* front = list_.first();
@@ -12,10 +10,6 @@ Data Queue::get() const {
     return front->data();
 }
 
-void Queue::remove() {
-    list_.erase_first();
-}
+void Queue::remove() { list_.erase_first(); }
 
-bool Queue::empty() const {
-    return list_.first() == nullptr;
-}
+bool Queue::empty() const { return list_.first() == nullptr; }
