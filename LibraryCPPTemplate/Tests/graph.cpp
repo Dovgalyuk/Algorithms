@@ -1,5 +1,7 @@
 #include <iostream>
+#include <string>
 #include "graph.h"
+
 using namespace std;
 
 int main() {
@@ -18,14 +20,27 @@ int main() {
     if (g.has_edge(2, 0)) return 1;
 
     int count = 0;
-    for (auto it = g.edges_begin(0); it != g.edges_end(0); ++it) count++;
-    if (count != 2) return 1;
+    bool found_B = false;
+    bool found_C = false;
+
+    for (auto it = g.edges_begin(0); it != g.edges_end(0); ++it) {
+        count++;
+        if (it->to == 1 && it->weight == 10) found_B = true;
+        if (it->to == 2 && it->weight == 5) found_C = true;
+    }
+
+    if (count != 2) 
+        return 1;
+    if (!found_B || !found_C) 
+        return 1; 
 
     g.remove_edge(0, 1);
-    if (g.has_edge(0, 1)) return 1;
+    if (g.has_edge(0, 1)) 
+        return 1;
 
     g.remove_vertex(1);
-    if (g.size() != 2 || g.getLabel(1) != "C") return 1;
+    if (g.size() != 2 || g.getLabel(1) != "C") 
+        return 1;
 
     cout << "Тест пройден" << endl;
     return 0;
