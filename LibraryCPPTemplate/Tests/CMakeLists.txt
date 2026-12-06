@@ -19,3 +19,13 @@
 # target_include_directories(TestVectorCPPTemplate PUBLIC ..)
 # add_test(TestVectorCPPTemplate TestVectorCPPTemplate)
 # set_tests_properties(TestVectorCPPTemplate PROPERTIES TIMEOUT 10)
+
+add_executable(TestGraph graph.cpp)
+target_link_libraries(TestGraph PRIVATE LibraryCPPTemplate)
+add_test(NAME graph_operations_lab_4 COMMAND TestGraph operations)
+add_test(NAME graph_iterator_lab_4 COMMAND TestGraph iterator)
+add_test(NAME graph_streams_lab_4 COMMAND TestGraph streams)
+
+add_executable(TestVectorCases vector_cases.cpp)
+target_link_libraries(TestVectorCases PRIVATE LibraryCPPTemplate)
+add_test(NAME template_vector_cases_lab_4 COMMAND TestVectorCases)
