@@ -10,15 +10,16 @@ using namespace std;
 
 typedef Graph<int, int> WeightedGraph;
 typedef Vector<string> StringVector;
+typedef Vector<bool> BoolVector;
 
 struct Candidate
 {
-    string from;
-    string to;
+    size_t from;
+    size_t to;
     int weight;
 
-    Candidate() : from(), to(), weight(0) {}
-    Candidate(const string &f, const string &t, int w) : from(f), to(t), weight(w) {}
+    Candidate() : from(0), to(0), weight(0) {}
+    Candidate(size_t f, size_t t, int w) : from(f), to(t), weight(w) {}
 
     bool operator<(const Candidate &other) const { return weight < other.weight; }
 };
@@ -26,45 +27,99 @@ struct Candidate
 typedef Vector<Candidate> CandidateVector;
 
 // Есть ли имя в списке
-bool contains(const StringVector &names, const string &name)
+size_t find_id(const StringVector &names, const string &name)
 {
     for (size_t i = 0; i < names.size(); i++)
         if (names.get(i) == name)
-            return true;
-    return false;
+            return i;
+    return names.size();
+}
+
+void read_graph(WeightedGraph &graph, StringVector &names, istream &input)
+{
+    long long vertex_num, edge_num;
+    input >> vertex_num >> edge_num;
+    if (!input || vertex_num < 0 || edge_num < 0)
+        throw runtime_error("Input: bad input");
+
+    for (long long i = 0; i < vertex_num; i++)
+    {
+        string name;
+        int label;
+        input >> name >> label;
+        if (!input)
+            throw runtime_error("Input: bad vertex");
+        if (find_id(names, name) != names.size())
+            throw runtime_error("Input: duplicate vertex " + name);
+
+        names.push_back(name);
+        graph.add_vertex(names.size() - 1, label);
+    }
+
+    for (long long i = 0; i < edge_num; i++)
+    {
+        string from_name, to_name;
+        int weight;
+        input >> from_name >> to_name >> weight;
+        if (!input)
+            throw runtime_error("Input: bad edge");
+
+        size_t from = find_id(names, from_name);
+        size_t to = find_id(names, to_name);
+        if (from == names.size())
+            throw runtime_error("Input: no such vertex " + from_name);
+        if (to == names.size())
+            throw runtime_error("Input: no such vertex " + to_name);
+
+        graph.add_edge(from, to, weight);
+    }
 }
 
 // Кладёт в очередь все рёбра вершины
-void add_edges(const WeightedGraph &graph, const string &vertex,
-               const StringVector &visited, PriorityQueue<Candidate> &queue)
+void add_edges(const WeightedGraph &graph, size_t vertex,
+               const BoolVector &visited, PriorityQueue<Candidate> &queue)
 {
     for (WeightedGraph::NeighborIterator it = graph.neighbors(vertex); it.valid(); it.next())
-        if (!contains(visited, it.name()))
-            queue.push(Candidate(vertex, it.name(), it.label()));
+        if (!visited.get(it.vertex()))
+            queue.push(Candidate(vertex, it.vertex(), it.label()));
 }
 
-CandidateVector prim(const WeightedGraph &graph, const string &start)
+CandidateVector prim(const WeightedGraph &graph, size_t start)
 {
-    StringVector visited;       
+    BoolVector visited; 
+    visited.resize(graph.vertex_count());      
     CandidateVector tree;            // выбранные рёбра
     PriorityQueue<Candidate> queue;    // рёбра, из которых выбираем
 
-    visited.push_back(start);
+    visited.set(start, true);
     add_edges(graph, start, visited, queue);
 
     while (!queue.empty()) {
         Candidate best = queue.top();
         queue.pop();
 
-        if (contains(visited, best.to))
+        if (visited.get(best.to))
             continue;                 
 
         tree.push_back(best);
-        visited.push_back(best.to);
+        visited.set(best.to, true);
         add_edges(graph, best.to, visited, queue);
     }
 
     return tree;
+}
+
+void write_result(const CandidateVector &tree, const StringVector &names, ostream &output)
+{
+    int total = 0;
+    output << "Minimum spanning tree edges:\n";
+    for (size_t i = 0; i < tree.size(); i++)
+    {
+        const Candidate &edge = tree.get(i);
+        output << names.get(edge.from) << " - " << names.get(edge.to) << " : " << edge.weight << '\n';
+        total += edge.weight;
+    }
+    output << "Total weight: " << total << '\n';
 }
 
 int main(int argc, char *argv[])
@@ -82,16 +137,25 @@ int main(int argc, char *argv[])
         }
 
         WeightedGraph graph;
-        graph.read(file);      
+        StringVector names;
+        read_graph(graph, names, file);
 
-        string start;
-        file >> start;           
-        if (!file) {
+        string start_name;
+        file >> start_name;
+        if (!file)
+        {
             cerr << "Error: start vertex is missing\n";
             return 1;
         }
 
-        CandidateVector tree = prim(graph, start); //возвращает рёбра
+        size_t start = find_id(names, start_name);
+        if (start == names.size())
+        {
+            cerr << "Error: no such vertex " << start_name << '\n';
+            return 1;
+        }
+
+        CandidateVector tree = prim(graph, start);
 
         if (tree.size() + 1 != graph.vertex_count())
         {
@@ -99,14 +163,7 @@ int main(int argc, char *argv[])
             return 2;
         }
 
-        int total = 0;
-        cout << "Minimum spanning tree edges:\n";
-        for (size_t i = 0; i < tree.size(); i++) {
-            const Candidate &edge = tree.get(i);
-            cout << edge.from << " - " << edge.to << " : " << edge.weight << '\n';
-            total += edge.weight;
-        }
-        cout << "Total weight: " << total << '\n';
+        write_result(tree, names, cout);
     }
     catch (const exception &error)
     {

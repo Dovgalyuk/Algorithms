@@ -13,10 +13,10 @@ template <typename VertexLabel, typename EdgeLabel> class Graph
 private:
     struct Edge
     {
-        std::string to;
+        size_t to;
         EdgeLabel label;
 
-        Edge(const std::string &t, const EdgeLabel &l) : to(t), label(l) {}
+        Edge(size_t &t, const EdgeLabel &l) : to(t), label(l) {}
     };
 
     typedef List<Edge> EdgeList;
@@ -24,36 +24,36 @@ private:
 
     struct Vertex 
     {
-        std::string name;
+        size_t id;
         VertexLabel label;
         EdgeList edges;
 
-        Vertex() : name(), label() {}
-        Vertex(const std::string &n, const VertexLabel &l) : name(n), label(l) {}
+        Vertex() : id(), label() {}
+        Vertex(size_t n, const VertexLabel &l) : id(n), label(l) {}
     };
 
     typedef Vector<Vertex> VertexVector;
     typedef Vector<VertexLabel> LabelVector;
 
     VertexVector vertices_;
-    size_t find_index(const std::string &name) const
+    size_t find_index(size_t id) const
     {
         for (size_t i = 0; i < vertex_count(); i++)
-            if (vertices_.get(i).name == name)
+            if (vertices_.get(i).id == id)
                 return i;
 
         return vertex_count();
     }
 
-    size_t check_vertex(const std::string &name) const
+    size_t check_vertex(size_t id) const
     {
-        size_t index = find_index(name);
+        size_t index = find_index(id);
         if (index == vertex_count())
-            throw std::out_of_range("Graph: no such vertex " + name);
+            throw std::out_of_range("Graph: no such vertex " + std::to_string(id));
         return index;
     }
 
-    EdgeItem *find_edge(size_t from, const std::string &to)
+    EdgeItem *find_edge(size_t from, size_t to)
     {
         EdgeList &edges = vertices_.get(from).edges;
         for (EdgeItem *item = edges.first(); item != nullptr; item = item->next())
@@ -62,7 +62,7 @@ private:
         return nullptr;
     }
 
-    const EdgeItem *find_edge(size_t from, const std::string &to) const 
+    const EdgeItem *find_edge(size_t from, size_t &to) const 
     {
         const EdgeList &edges = vertices_.get(from).edges;
         for (const EdgeItem *item = edges.first(); item != nullptr; item = item->next()) {
@@ -84,7 +84,7 @@ public:
                 item_ = item_->next(); 
         }
 
-        const std::string &name() const { return item_->data().to; }
+        size_t vertex() const { return item_->data().to; }
 
         const EdgeLabel &label() const { return item_->data().label; }
 
@@ -96,23 +96,23 @@ public:
     };
     Graph() {}
 
-    // Number of vertices
-    size_t vertex_count() const
-    {
-        return vertices_.size();
-    }
-
     explicit Graph(size_t count) { resize(count); }
 
     Graph(size_t rows, size_t cols)
     {
         for (size_t r = 0; r < rows; r++)
             for (size_t c = 0; c < cols; c++)
-                add_vertex(std::to_string(r) + "_" + std::to_string(c));
+                add_vertex(r * cols + c);
     }
 
-    //find the Edge beetwen 2 vertices 
-    bool has_edge(const std::string &from, const std::string &to) const 
+    // Number of vertices
+    size_t vertex_count() const
+    {
+        return vertices_.size();
+    }
+
+    // find the Edge beetwen 2 vertices 
+    bool has_edge(size_t from, size_t to) const 
     {
         size_t index = check_vertex(from);
         check_vertex(to);
@@ -120,7 +120,7 @@ public:
         return find_edge(index, to) != nullptr;
     }
 
-    bool add_edge(const std::string &from, const std::string &to, const EdgeLabel &label = EdgeLabel()) 
+    bool add_edge(size_t from, size_t to, const EdgeLabel &label = EdgeLabel())
     {
         size_t index = check_vertex(from);
         check_vertex(to);
@@ -133,16 +133,16 @@ public:
         return true;
     }
 
-    bool add_vertex(const std::string &name, const VertexLabel &label = VertexLabel()) 
+    bool add_vertex(size_t id, const VertexLabel &label = VertexLabel())
     {
-        if (find_index(name) != vertex_count()) 
+        if (find_index(id) != vertex_count())
             return false;
 
-        vertices_.push_back(Vertex(name, label));
+        vertices_.push_back(Vertex(id, label));
         return true;
     }
 
-    bool remove_edge(const std::string &from, const std::string &to)
+    bool remove_edge(size_t from, size_t to)
     {
         size_t index = check_vertex(from);
         check_vertex(to);
@@ -155,13 +155,13 @@ public:
         return true;
     }
 
-    void remove_vertex(const std::string &name)
+    void remove_vertex(size_t id)
     {
-        size_t index = check_vertex(name);
+        size_t index = check_vertex(id);
 
         for (size_t i = 0; i < vertex_count(); i++)
         {
-            EdgeItem *item = find_edge(i, name);
+            EdgeItem *item = find_edge(i, id);
             if (item != nullptr)
                 vertices_.get(i).edges.erase_next(item->prev());
         }
@@ -173,33 +173,30 @@ public:
     void resize(size_t count)
     {
         while (vertex_count() > count)
-        {
-            std::string last = vertices_.get(vertex_count() - 1).name;
-            remove_vertex(last);
-        }
+            remove_vertex(vertices_.get(vertex_count() - 1).id);
 
-        size_t number = 0;
+        size_t id = 0;
         while (vertex_count() < count)
         {
-            add_vertex(std::to_string(number));
-            number++;
+            add_vertex(id);
+            id++;
         }
     }
 
     // Sets the label of the vertex
-    void set_vertex_label(const std::string &name, const VertexLabel &label) 
+    void set_vertex_label(size_t id, const VertexLabel &label) 
     {    
-        vertices_.get(check_vertex(name)).label = label;
+        vertices_.get(check_vertex(id)).label = label;
     }
 
     // Returns the label of the vertex
-    VertexLabel get_vertex_label(const std::string &name) const
+    VertexLabel get_vertex_label(size_t id) const
     {
-        return vertices_.get(check_vertex(name)).label;
+        return vertices_.get(check_vertex(id)).label;
     }
 
     // Sets the label of the edge
-    void set_edge_label(const std::string &from, const std::string &to, const EdgeLabel &label)
+    void set_edge_label(size_t from, size_t to, const EdgeLabel &label)
     {
         EdgeItem *item = find_edge(check_vertex(from), to);
         if (item == nullptr)
@@ -209,7 +206,7 @@ public:
     }
 
     // Returns the label of the edge
-    EdgeLabel get_edge_label(const std::string &from, const std::string &to) const 
+    EdgeLabel get_edge_label(size_t from, size_t to) const
     {
         const EdgeItem *item = find_edge(check_vertex(from), to);
         if (item == nullptr)
@@ -228,9 +225,9 @@ public:
     }
 
     // Iterator over the neighbours of the vertex
-    NeighborIterator neighbors(const std::string &name) const
+    NeighborIterator neighbors(size_t id) const
     {
-        return NeighborIterator(vertices_.get(check_vertex(name)).edges.first());
+        return NeighborIterator(vertices_.get(check_vertex(id)).edges.first());
     }
 
     void read(std::istream &input) 
@@ -244,17 +241,17 @@ public:
 
         for (int i = 0; i < vertex_num; i++)
         {
-            std::string name;
+            size_t id;
             VertexLabel label;
-            input >> name >> label;
+            input >> id >> label;
             if (!input)
                 throw std::runtime_error("Graph: bad vertex");
-            add_vertex(name, label);
+            add_vertex(id, label);
         }
 
         for (int i = 0; i < edge_num; i++)
         {
-            std::string from, to;
+            size_t from, to;
             EdgeLabel label;
             input >> from >> to >> label;
             if (!input)
