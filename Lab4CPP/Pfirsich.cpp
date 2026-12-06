@@ -49,6 +49,11 @@ MstResult kruskal(const IntGraph& g)
         size_t u;
         size_t v;
         int weight;
+
+        bool operator<(const Edge& other) const
+        {
+            return weight < other.weight;
+        }
     };
 
     std::vector<Edge> edges;
@@ -61,11 +66,7 @@ MstResult kruskal(const IntGraph& g)
         }
     }
 
-    std::sort(edges.begin(), edges.end(),
-        [](const Edge& a, const Edge& b)
-        {
-            return a.weight < b.weight;
-        });
+    std::sort(edges.begin(), edges.end());
 
     MstResult result;
     DisjointSets sets(g.size());

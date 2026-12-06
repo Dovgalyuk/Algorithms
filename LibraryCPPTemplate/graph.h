@@ -6,6 +6,7 @@
 #include <map>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include "vector.h"
 
 template <class E, class V>
@@ -195,7 +196,7 @@ public:
             }
         }
 
-        *this = result;
+        std::swap(*this, result);
     }
 
     void addEdge(const std::string& from, const std::string& to,
