@@ -42,8 +42,9 @@ int main(int argc, char **argv)
         int cell = queue_get(queue);
         queue_remove(queue);
         int k = array_get(color, cell);
-        if (k > colors)
-            colors = k;
+        // BFS extracts cells in non-decreasing order of color,
+        // so the last extracted cell has the maximum color
+        colors = k;
         int row = cell / m;
         int col = cell % m;
         for (int d = 0 ; d < 4 ; ++d)
