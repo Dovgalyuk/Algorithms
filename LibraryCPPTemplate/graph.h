@@ -9,57 +9,53 @@ template<class EdgeLabel, class VertexLabel>
 class Graph
 {
     using Index = std::size_t;
-    struct Edge
-    {
-        Index target;
-        EdgeLabel label;
-    };
+    static constexpr int directions = 6;
+
     struct Cell
     {
         VertexLabel label{};
-        Vector<Edge> edges;
+        EdgeLabel edgeLabels[directions]{};
+        bool present = true;
     };
+
     Vector<Vector<Cell>> rows;
     Index width = 1;
+    Index slots = 0;
     Index count = 0;
 
-    void checkVertex(Index vertex) const
+    Cell &cell(Index v) { return rows[v / width][v % width]; }
+    const Cell &cell(Index v) const { return rows[v / width][v % width]; }
+    void checkVertex(Index v) const
     {
-        if (vertex >= count) throw std::out_of_range("vertex");
+        if (v >= slots || !cell(v).present) throw std::out_of_range("vertex");
     }
 
-    const Cell &cell(Index v) const
+    Index neighbor(Index from, int direction) const
     {
-        checkVertex(v);
-        return rows[v / width][v % width];
+        static const int dx[] = {1, 0, -1, -1, 0, 1};
+        static const int dy[] = {0, 1, 1, 0, -1, -1};
+        Index row = from / width;
+        Index column = from % width;
+        if (dx[direction] < 0 && column == 0) return slots;
+        if (dx[direction] > 0 && column + 1 == width) return slots;
+        if (dy[direction] < 0 && row == 0) return slots;
+        if (dy[direction] > 0 && row + 1 == rows.size()) return slots;
+
+        column += dx[direction];
+        row += dy[direction];
+        if (column >= rows[row].size()) return slots;
+        Index target = row * width + column;
+        if (!cell(target).present) return slots;
+        return target;
     }
-    Cell &cell(Index v)
+
+    int directionTo(Index from, Index to) const
     {
-        checkVertex(v);
-        return rows[v / width][v % width];
-    }
-    Index findEdge(Index from, Index to) const
-    {
+        checkVertex(from);
         checkVertex(to);
-        const auto &edges = cell(from).edges;
-        for (Index i = 0; i < edges.size(); ++i)
-            if (edges[i].target == to) return i;
-        return edges.size();
-    }
-
-    static void updateEdgesAfterRemoval(Vector<Edge> &edges, Index removed)
-    {
-        Index index = 0;
-        while (index < edges.size())
-        {
-            if (edges[index].target == removed)
-            {
-                edges.erase(index);
-                continue;
-            }
-            if (edges[index].target > removed) --edges[index].target;
-            ++index;
-        }
+        for (int d = 0; d < directions; ++d)
+            if (neighbor(from, d) == to) return d;
+        return directions;
     }
 
 public:
@@ -68,92 +64,114 @@ public:
     {
         if (columns && height > std::numeric_limits<Index>::max() / columns)
             throw std::length_error("grid dimensions");
-        if (columns > 0) width = columns;
-        count = height * columns;
-        if (count > 0) rows.resize(height);
-        for (Index i = 0; i < rows.size(); ++i) rows[i].resize(width);
+        if (columns) width = columns;
+        count = slots = height * columns;
+        if (slots) rows.resize(height);
+        for (Index r = 0; r < rows.size(); ++r) rows[r].resize(width);
     }
     Index size() const { return count; }
     Index addVertex(const VertexLabel &label = VertexLabel{})
     {
-        Index row = count / width;
-        if (row == rows.size()) rows.resize(row + 1);
         Cell added;
         added.label = label;
+        if (count < slots)
+        {
+            for (Index v = 0; v < slots; ++v)
+            {
+                if (cell(v).present) continue;
+                cell(v) = std::move(added);
+                ++count;
+                return v;
+            }
+        }
+        Index row = slots / width;
+        if (row == rows.size()) rows.resize(row + 1);
         rows[row].append(added);
         ++count;
-        return count - 1;
+        return slots++;
     }
     void removeVertex(Index v)
     {
         checkVertex(v);
-        for (Index source = 0; source < count; ++source)
-            updateEdgesAfterRemoval(cell(source).edges, v);
-
-        for (Index source = v + 1; source < count; ++source)
-            cell(source - 1) = std::move(cell(source));
-        auto &last = rows[(count - 1) / width];
-        last.resize(last.size() - 1);
-        if (last.size() == 0) rows.resize(rows.size() - 1);
+        for (int d = 0; d < directions; ++d)
+        {
+            Index other = neighbor(v, d);
+            if (other != slots) cell(other).edgeLabels[(d + 3) % directions] = EdgeLabel{};
+        }
+        cell(v).present = false;
         --count;
     }
-    bool hasEdge(Index from, Index to) const
-    {
-        return findEdge(from, to) < cell(from).edges.size();
-    }
-    void addEdge(Index from, Index to, const EdgeLabel &label = EdgeLabel{})
-    {
-        Index i = findEdge(from, to);
-        auto &edges = cell(from).edges;
-        if (i == edges.size()) edges.append(Edge{to, label});
-        else edges[i].label = label;
-    }
-    void removeEdge(Index from, Index to)
-    {
-        Index i = findEdge(from, to);
-        auto &edges = cell(from).edges;
-        if (i < edges.size()) edges.erase(i);
-    }
+    bool hasEdge(Index from, Index to) const { return directionTo(from, to) != directions; }
     const EdgeLabel &edgeLabel(Index from, Index to) const
     {
-        Index index = findEdge(from, to);
-        return cell(from).edges[index].label;
+        int d = directionTo(from, to);
+        if (d == directions) throw std::out_of_range("edge");
+        return cell(from).edgeLabels[d];
     }
     void setEdgeLabel(Index from, Index to, const EdgeLabel &label)
     {
-        Index index = findEdge(from, to);
-        cell(from).edges[index].label = label;
+        int d = directionTo(from, to);
+        if (d == directions) throw std::out_of_range("edge");
+        cell(from).edgeLabels[d] = label;
     }
-    const VertexLabel &vertexLabel(Index v) const { return cell(v).label; }
-    void setVertexLabel(Index v, const VertexLabel &label) { cell(v).label = label; }
+    const VertexLabel &vertexLabel(Index v) const
+    {
+        checkVertex(v);
+        return cell(v).label;
+    }
+    void setVertexLabel(Index v, const VertexLabel &label)
+    {
+        checkVertex(v);
+        cell(v).label = label;
+    }
     Vector<VertexLabel> vertexLabels() const
     {
         Vector<VertexLabel> labels;
-        for (Index v = 0; v < count; ++v) labels.append(cell(v).label);
+        for (Index v = 0; v < slots; ++v)
+            if (cell(v).present) labels.append(cell(v).label);
         return labels;
     }
+
     struct NeighborIterator
     {
-        const Vector<Edge> *edges;
-        Index index;
-        Index operator*() const { return (*edges)[index].target; }
+        const Graph *graph;
+        Index source;
+        int direction;
+
+        void skipMissing()
+        {
+            while (direction < directions && graph->neighbor(source, direction) == graph->slots)
+                ++direction;
+        }
+        Index operator*() const { return graph->neighbor(source, direction); }
         NeighborIterator &operator++()
         {
-            ++index;
+            ++direction;
+            skipMissing();
             return *this;
         }
         bool operator!=(const NeighborIterator &other) const
         {
-            return edges != other.edges || index != other.index;
+            return graph != other.graph || source != other.source || direction != other.direction;
         }
     };
     struct Neighbors
     {
-        const Vector<Edge> &edges;
-        NeighborIterator begin() const { return {&edges, 0}; }
-        NeighborIterator end() const { return {&edges, edges.size()}; }
+        const Graph *graph;
+        Index source;
+        NeighborIterator begin() const
+        {
+            NeighborIterator it{graph, source, 0};
+            it.skipMissing();
+            return it;
+        }
+        NeighborIterator end() const { return {graph, source, directions}; }
     };
-    Neighbors neighbors(Index v) const { return {cell(v).edges}; }
+    Neighbors neighbors(Index v) const
+    {
+        checkVertex(v);
+        return {this, v};
+    }
 
     friend std::istream &operator>>(std::istream &in, Graph &graph)
     {
@@ -176,12 +194,12 @@ public:
             int from, to;
             EdgeLabel label{};
             if (!(in >> from >> to >> label)) return in;
-            if (from < 0 || to < 0 || from >= vertices || to >= vertices)
+            if (from < 0 || to < 0 || from >= vertices || to >= vertices || !next.hasEdge(from, to))
             {
                 in.setstate(std::ios::failbit);
                 return in;
             }
-            next.addEdge(from, to, label);
+            next.setEdgeLabel(from, to, label);
         }
         graph = std::move(next);
         return in;

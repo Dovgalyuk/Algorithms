@@ -78,25 +78,12 @@ bool readField(std::istream &input, Field &field)
             field.graph.setVertexLabel(v, costs[nextCost]);
             ++nextCost;
         }
-    }
-    return true;
-}
-
-void connectNeighbors(Field &field)
-{
-    const Point directions[] = {{1,0}, {0,1}, {-1,1}, {-1,0}, {0,-1}, {1,-1}};
-    for (int v = 0; v < field.width * field.width; ++v)
-    {
-        Point current = field.coordinates(v);
-        if (!field.contains(current)) continue;
-        for (Point step : directions)
+        else
         {
-            Point neighbor{current.q + step.q, current.r + step.r};
-            if (!field.contains(neighbor)) continue;
-            int next = field.vertex(neighbor);
-            field.graph.addEdge(v, next, field.graph.vertexLabel(next));
+            field.graph.removeVertex(v);
         }
     }
+    return true;
 }
 
 long long remainingEstimate(const Field &field, Point current)
@@ -125,7 +112,7 @@ long long findPath(const Field &field, std::vector<int> &previous)
 {
     int start = field.vertex(field.start);
     int goal = field.vertex(field.goal);
-    std::vector<long long> best(field.graph.size(), std::numeric_limits<long long>::max());
+    std::vector<long long> best(previous.size(), std::numeric_limits<long long>::max());
     std::priority_queue<Candidate> pending;
     best[start] = 0;
     pending.push({start, 0, remainingEstimate(field, field.start)});
@@ -139,7 +126,7 @@ long long findPath(const Field &field, std::vector<int> &previous)
         for (std::size_t neighbor : field.graph.neighbors(current.vertex))
         {
             int next = static_cast<int>(neighbor);
-            long long cost = current.cost + field.graph.edgeLabel(current.vertex, next);
+            long long cost = current.cost + field.graph.vertexLabel(next);
             if (cost >= best[next]) continue;
             best[next] = cost;
             previous[next] = current.vertex;
@@ -174,8 +161,7 @@ int main(int argc, char **argv)
     std::ifstream input(argv[1]);
     Field field;
     if (!readField(input, field)) return 1;
-    connectNeighbors(field);
-    std::vector<int> previous(field.graph.size(), -1);
+    std::vector<int> previous(field.width * field.width, -1);
     long long cost = findPath(field, previous);
     if (cost < 0) return 1;
     printPath(field, previous, cost);
