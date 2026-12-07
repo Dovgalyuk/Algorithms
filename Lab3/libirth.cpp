@@ -8,7 +8,6 @@
 #include <string>
 #include <vector>
 
-#include "queue.h"
 
 constexpr int unvisited = -1;
 
