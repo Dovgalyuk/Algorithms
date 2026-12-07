@@ -26,16 +26,15 @@ private:
 
     EdgeVector edges;
     VertexVector marks;
-    size_t vertex_count;
 
     size_t index(size_t from, size_t to) const
     {
-        return from * vertex_count + to;
+        return from * marks.size() + to;
     }
 
     void check_vertex(size_t vertex) const
     {
-        if (vertex >= vertex_count)
+        if (vertex >= marks.size())
             throw std::out_of_range("vertex out of range");
     }
 
@@ -49,7 +48,7 @@ public:
 
         void skip_missing()
         {
-            while (current < graph->vertex_count &&
+            while (current < graph->marks.size() &&
                    !graph->has_edge(vertex, current))
             {
                 current++;
@@ -67,7 +66,7 @@ public:
 
         bool has_next() const
         {
-            return current < graph->vertex_count;
+            return current < graph->marks.size();
         }
 
         size_t next()
@@ -85,22 +84,21 @@ public:
 
     Graph(size_t count)
     {
-        vertex_count = count;
         edges.resize(count * count);
         marks.resize(count);
     }
 
     Graph(size_t row_count, size_t column_count)
     {
-        vertex_count = row_count * column_count;
+        size_t count = row_count * column_count;
 
-        edges.resize(vertex_count * vertex_count);
-        marks.resize(vertex_count);
+        edges.resize(count * count);
+        marks.resize(count);
     }
 
     size_t add_vertex(VertexMark mark = VertexMark())
     {
-        size_t old_count = vertex_count;
+        size_t old_count = marks.size();
         size_t new_count = old_count + 1;
 
         EdgeVector new_edges;
@@ -119,8 +117,6 @@ public:
 
         marks.resize(new_count);
         marks.set(old_count, mark);
-
-        vertex_count = new_count;
 
         return old_count;
     }
@@ -200,17 +196,18 @@ public:
     {
         check_vertex(vertex);
 
-        size_t new_count = vertex_count - 1;
+        size_t old_count = marks.size();
+        size_t new_count = old_count - 1;
 
         EdgeVector new_edges;
         new_edges.resize(new_count * new_count);
 
-        for (size_t i = 0; i < vertex_count; i++)
+        for (size_t i = 0; i < old_count; i++)
         {
             if (i == vertex)
                 continue;
 
-            for (size_t j = 0; j < vertex_count; j++)
+            for (size_t j = 0; j < old_count; j++)
             {
                 if (j == vertex)
                     continue;
@@ -232,7 +229,7 @@ public:
         VertexVector new_marks;
         new_marks.resize(new_count);
 
-        for (size_t i = 0; i < vertex_count; i++)
+        for (size_t i = 0; i < old_count; i++)
         {
             if (i == vertex)
                 continue;
@@ -247,7 +244,6 @@ public:
 
         edges = new_edges;
         marks = new_marks;
-        vertex_count = new_count;
     }
 
     NeighborIterator neighbors(size_t vertex) const
