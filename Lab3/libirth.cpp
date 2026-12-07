@@ -1,12 +1,12 @@
-﻿#include "../LibraryCPP/queue.h"
-
-#include <algorithm>
+﻿#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <limits>
 #include <string>
 #include <vector>
+
+#include "queue.h"
 
 constexpr int unvisited = -1;
 
