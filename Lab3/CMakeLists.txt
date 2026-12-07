@@ -1,6 +1,6 @@
 add_executable(Lab3 libirth.cpp)
 
-target_include_directories(Lab2 PRIVATE
+target_include_directories(Lab3 PRIVATE
     ${PROJECT_SOURCE_DIR}/LibraryCPP
 )
 
