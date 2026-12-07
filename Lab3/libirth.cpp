@@ -1,4 +1,6 @@
-﻿#include <algorithm>
+﻿#include "queue.h"
+
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>

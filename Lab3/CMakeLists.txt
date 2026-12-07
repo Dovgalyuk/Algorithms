@@ -1,5 +1,4 @@
 add_executable(Lab3 libirth.cpp)
-target_include_directories(Lab3 PRIVATE ../LibraryCPP)
 target_link_libraries(Lab3 PRIVATE LibraryCPP)
 
 add_test(
