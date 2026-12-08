@@ -24,7 +24,8 @@ struct Candidate
     bool operator<(const Candidate &other) const { return weight < other.weight; }
 };
 
-typedef Vector<Candidate> CandidateVector;
+typedef Vector<Candidate> TreeEdgeVector;
+typedef PriorityQueue<Candidate> CandidateQueue;
 
 // Есть ли имя в списке
 size_t find_id(const StringVector &names, const string &name)
@@ -77,19 +78,19 @@ void read_graph(WeightedGraph &graph, StringVector &names, istream &input)
 
 // Кладёт в очередь все рёбра вершины
 void add_edges(const WeightedGraph &graph, size_t vertex,
-               const BoolVector &visited, PriorityQueue<Candidate> &queue)
+               const BoolVector &visited, CandidateQueue &queue)
 {
     for (WeightedGraph::NeighborIterator it = graph.neighbors(vertex); it.valid(); it.next())
         if (!visited.get(it.vertex()))
             queue.push(Candidate(vertex, it.vertex(), it.label()));
 }
 
-CandidateVector prim(const WeightedGraph &graph, size_t start)
+TreeEdgeVector prim(const WeightedGraph &graph, size_t start)
 {
     BoolVector visited; 
     visited.resize(graph.vertex_count());      
-    CandidateVector tree;            // выбранные рёбра
-    PriorityQueue<Candidate> queue;    // рёбра, из которых выбираем
+    TreeEdgeVector tree;            // выбранные рёбра
+    CandidateQueue queue;    // рёбра, из которых выбираем
 
     visited.set(start, true);
     add_edges(graph, start, visited, queue);
@@ -109,7 +110,7 @@ CandidateVector prim(const WeightedGraph &graph, size_t start)
     return tree;
 }
 
-void write_result(const CandidateVector &tree, const StringVector &names, ostream &output)
+void write_result(const TreeEdgeVector &tree, const StringVector &names, ostream &output)
 {
     int total = 0;
     output << "Minimum spanning tree edges:\n";
@@ -155,7 +156,7 @@ int main(int argc, char *argv[])
             return 1;
         }
 
-        CandidateVector tree = prim(graph, start);
+        TreeEdgeVector tree = prim(graph, start);
 
         if (tree.size() + 1 != graph.vertex_count())
         {
