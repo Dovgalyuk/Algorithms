@@ -11,7 +11,7 @@ public:
     public:
         Item *next() { return next_; }
         Item *prev() { return prev_; }
-        Data data() const { return data_; }
+        const Data& data() const { return data_; }
 
         Item(const Data& d, Item* p = nullptr, Item* n = nullptr)
             : data_(d), prev_(p), next_(n) {}
@@ -43,8 +43,8 @@ public:
 
     ~List() { clear(); }
 
-    Item *first() { return head_; }
-    Item *last()  { return tail_; }
+    Item *first() const { return head_; }
+    Item *last()  const { return tail_; }
 
     Item *insert(Data data)
     {
