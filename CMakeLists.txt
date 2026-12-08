@@ -27,3 +27,5 @@ add_subdirectory(LibraryCPPTemplate)
 add_subdirectory(LAB_2)
 
 add_subdirectory(LAB_3)
+
+add_subdirectory(LAB_4)
