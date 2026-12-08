@@ -34,8 +34,13 @@ public:
     // Should be O(1) on average
     void resize(size_t size);
 
+    // Exchanges buffers without copying elements.
+    void swap(Vector &a) noexcept;
+
 private:
-    // private data should be here
+    Data *data_;
+    size_t size_;
+    size_t capacity_;
 };
 
 #endif
