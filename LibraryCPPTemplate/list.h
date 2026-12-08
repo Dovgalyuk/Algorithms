@@ -1,82 +1,106 @@
 #ifndef LIST_TEMPLATE_H
 #define LIST_TEMPLATE_H
 
+using namespace std;
+
 template <typename Data> class List
 {
 public:
     class Item
     {
     public:
-        Item *next() { return nullptr; }
-        Item *prev() { return nullptr; }
-        Data data() const { return Data(); }
+        Item *next() { return next_; }
+        Item *prev() { return prev_; }
+        Data data() const { return data_; }
+
+        Item(const Data& d, Item* p = nullptr, Item* n = nullptr)
+            : data_(d), prev_(p), next_(n) {}
+
     private:
-        // internal data here
+        friend class List;
+        Data  data_;
+        Item* prev_ = nullptr;
+        Item* next_ = nullptr;
     };
 
-    // Creates new list
-    List()
-    {
-    }
+    List() {}
 
-    // copy constructor
     List(const List &a)
     {
+        for (Item* it = a.head_; it; it = it->next_)
+            insert_after(tail_, it->data_);
     }
 
-    // assignment operator
     List &operator=(const List &a)
     {
+        if (this != &a) {
+            clear();
+            for (Item* it = a.head_; it; it = it->next_)
+                insert_after(tail_, it->data_);
+        }
         return *this;
     }
 
-    // Destroys the list and frees the memory
-    ~List()
-    {
-    }
+    ~List() { clear(); }
 
-    // Retrieves the first item from the list
-    Item *first()
-    {
-        return nullptr;
-    }
+    Item *first() { return head_; }
+    Item *last()  { return tail_; }
 
-    // Retrieves the last item of the list
-    Item *last()
-    {
-        return nullptr;
-    }
-
-    // Inserts new list item into the beginning
     Item *insert(Data data)
     {
-        return nullptr;
+        Item* it = new Item(data, nullptr, head_);
+        if (head_) head_->prev_ = it;
+        else       tail_ = it;
+        head_ = it;
+        return it;
     }
 
-    // Inserts new list item after the specified item
-    // Inserts first element if item is null
     Item *insert_after(Item *item, Data data)
     {
-        return nullptr;
+        if (!item) return insert(data);
+        Item* it = new Item(data, item, item->next_);
+        if (item->next_) item->next_->prev_ = it;
+        else             tail_ = it;
+        item->next_ = it;
+        return it;
     }
 
-    // Deletes the first list item.
-    // Returns pointer to the item next to the deleted one.
     Item *erase_first()
     {
-        return nullptr;
+        if (!head_) return nullptr;
+        Item* nx = head_->next_;
+        if (nx) nx->prev_ = nullptr;
+        else    tail_ = nullptr;
+        delete head_;
+        head_ = nx;
+        return head_;
     }
 
-    // Deletes the list item following the specified one.
-    // Deletes the first element when item is null.
-    // Returns pointer to the item next to the deleted one.
-    // Should be O(1)
     Item *erase_next(Item *item)
     {
-        return nullptr;
+        Item* victim = item ? item->next_ : head_;
+        if (!victim) return nullptr;
+
+        Item* nx = victim->next_;
+        Item* pv = victim->prev_;
+
+        if (pv) pv->next_ = nx;
+        else    head_ = nx;
+
+        if (nx) nx->prev_ = pv;
+        else    tail_ = pv;
+
+        delete victim;
+        return nx;
     }
+
+    void clear() { while (head_) erase_first(); }
+
+    bool empty() const { return head_ == nullptr; }
+
 private:
-    // private data should be here
+    Item* head_ = nullptr;
+    Item* tail_ = nullptr;
 };
 
 #endif
