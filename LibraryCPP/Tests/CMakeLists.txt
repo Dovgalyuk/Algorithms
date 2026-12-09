@@ -24,3 +24,15 @@
 # target_link_libraries(TestVectorCPP LibraryCPP)
 # add_test(TestVectorCPP TestVectorCPP)
 # set_tests_properties(TestVectorCPP PROPERTIES TIMEOUT 10)
+# Priority queue is a header-only template.
+add_executable(TestPriorityQueueCPP priority_queue.cpp)
+target_include_directories(TestPriorityQueueCPP PRIVATE ..)
+target_compile_features(TestPriorityQueueCPP PRIVATE cxx_std_11)
+add_test(NAME TestPriorityQueueCPP COMMAND TestPriorityQueueCPP)
+set_tests_properties(TestPriorityQueueCPP PROPERTIES TIMEOUT 30)
+
+add_executable(TestHuffmanCPP huffman.cpp)
+target_include_directories(TestHuffmanCPP PRIVATE ..)
+target_link_libraries(TestHuffmanCPP LibraryCPP)
+add_test(NAME TestHuffmanCPP COMMAND TestHuffmanCPP)
+set_tests_properties(TestHuffmanCPP PROPERTIES TIMEOUT 30)
