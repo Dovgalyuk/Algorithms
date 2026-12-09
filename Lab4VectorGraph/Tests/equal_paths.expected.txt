@@ -1,0 +1,2 @@
+distance: 3
+path: A B D

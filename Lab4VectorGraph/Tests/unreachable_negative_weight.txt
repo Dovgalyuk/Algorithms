@@ -1,0 +1,5 @@
+4 2
+A B C D
+A B 1
+C D -5
+A B

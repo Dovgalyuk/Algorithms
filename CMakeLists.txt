@@ -32,3 +32,6 @@ add_subdirectory(Lab2ListStackCPP)
 
 # 3 лаба
 add_subdirectory(Lab3VectorQueue)
+
+# 4 лаба
+add_subdirectory(Lab4VectorGraph)
