@@ -67,7 +67,7 @@ private:
         while (index > 0) {
             size_t parent = (index - 1) / 2;
 
-            if (!compare{}(data.at(index), data.at(parent))) {
+            if (!Compare{}(data.at(index), data.at(parent))) {
                 break;
             }
 
@@ -85,11 +85,11 @@ private:
             size_t best = left;
 
             if (right < count &&
-                compare{}(data.at(right), data.at(left))) {
+                Compare{}(data.at(right), data.at(left))) {
                 best = right;
             }
 
-            if (!compare{}(data.at(best), data.at(index))) {
+            if (!Compare{}(data.at(best), data.at(index))) {
                 break;
             }
 
