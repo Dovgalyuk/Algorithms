@@ -28,7 +28,7 @@ int main(int argc, char* argv[])
 
     int count = rows * columns * 2;
 
-    Graph<int, int> graph(count);
+    Graph<int, int> graph(rows, columns);
     std::vector<int> costs(count);
 
     int minCost = std::numeric_limits<int>::max();
@@ -40,6 +40,7 @@ int main(int argc, char* argv[])
         if (!input || costs[i] < 0)
             return 1;
 
+        graph.set_vertex_data(i, costs[i]);
         minCost = std::min(minCost, costs[i]);
     }
 
@@ -60,32 +61,6 @@ int main(int argc, char* argv[])
 
     int start = (startRow * columns + startColumn) * 2 + startTriangle;
     int finish = (endRow * columns + endColumn) * 2 + endTriangle;
-
-    for (int r = 0; r < rows; ++r)
-    {
-        for (int c = 0; c < columns; ++c)
-        {
-            int a = (r * columns + c) * 2;
-            int b = a + 1;
-
-            graph.add_edge(a, b, costs[b]);
-            graph.add_edge(b, a, costs[a]);
-
-            if (r > 0)
-            {
-                int neighbor = ((r - 1) * columns + c) * 2 + 1;
-                graph.add_edge(a, neighbor, costs[neighbor]);
-                graph.add_edge(neighbor, a, costs[a]);
-            }
-
-            if (c > 0)
-            {
-                int neighbor = (r * columns + c - 1) * 2;
-                graph.add_edge(b, neighbor, costs[neighbor]);
-                graph.add_edge(neighbor, b, costs[b]);
-            }
-        }
-    }
 
     std::vector<long long> distance(count, std::numeric_limits<long long>::max());
     std::vector<int> parent(count, -1);
@@ -130,7 +105,7 @@ int main(int argc, char* argv[])
                 continue;
 
             long long newDistance =
-                distance[current] + graph.get_edge_data(current, next);
+                distance[current] + graph.get_vertex_data(next);
 
             if (newDistance < distance[next])
             {
