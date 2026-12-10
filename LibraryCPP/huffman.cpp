@@ -12,7 +12,8 @@
 
 using namespace std;
 namespace {
-
+constexpr size_t ALPHABET_SIZE = 256;
+constexpr size_t MAX_NODES = 2 * ALPHABET_SIZE - 1;
 struct Node {
     uint64_t weight = 0;
     unsigned char byte = 0;
@@ -112,7 +113,7 @@ uint64_t read_size(istream &input)
 Node *read_tree(BitReader &reader, Node *nodes, size_t &used,
                 bool *seen, unsigned int depth)
 {
-    if (used == 511 || depth > 255) {
+    if (used == MAX_NODES || depth >= ALPHABET_SIZE) {
         throw runtime_error("invalid tree size");
     }
     Node *node = &nodes[used++];
@@ -184,7 +185,7 @@ void build_codes(const Node *node, string &path, string *codes)
 void encode(istream &input, ostream &output)
 {
     Vector<unsigned char> data;
-    uint64_t frequencies[256] = {};
+    uint64_t frequencies[ALPHABET_SIZE] = {};
 
     char symbol;
     while (input.get(symbol)) {
@@ -207,11 +208,11 @@ void encode(istream &input, ostream &output)
     if (input.bad() || !input.eof()) {
         throw runtime_error("input read failed");
     }
-    unique_ptr<Node[]> nodes(new Node[511]);
+    unique_ptr<Node[]> nodes(new Node[MAX_NODES]);
     size_t used = 0;
     NodeQueue queue;
 
-    for (size_t i = 0; i < 256; i++) {
+    for (size_t i = 0; i < ALPHABET_SIZE; i++) {
         if (frequencies[i] == 0) continue;
 
         Node *node = &nodes[used++];
@@ -242,7 +243,7 @@ void encode(istream &input, ostream &output)
 
     Node *root = queue.empty() ? nullptr : queue.top();
 
-    string codes[256];
+    string codes[ALPHABET_SIZE];
     string path;
     build_codes(root, path, codes);
     output.write("HUF1", 4);
@@ -273,9 +274,9 @@ void decode(istream &input, ostream &output)
     uint64_t size = read_size(input);
     if (size == 0) return;
 
-    unique_ptr<Node[]> nodes(new Node[511]);
+    unique_ptr<Node[]> nodes(new Node[MAX_NODES]);
     size_t used = 0;
-    bool seen[256] = {};
+    bool seen[ALPHABET_SIZE] = {};
     BitReader reader(input);
     Node *root = read_tree(reader, nodes.get(), used, seen, 0);
 

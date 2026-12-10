@@ -61,14 +61,13 @@ public:
 
 private:
     Vector<Data> data;
-    Compare compare;
 
     void sift_up(size_t index)
     {
         while (index > 0) {
             size_t parent = (index - 1) / 2;
 
-            if (!compare(data.at(index), data.at(parent))) {
+            if (!compare{}(data.at(index), data.at(parent))) {
                 break;
             }
 
@@ -86,11 +85,11 @@ private:
             size_t best = left;
 
             if (right < count &&
-                compare(data.at(right), data.at(left))) {
+                compare{}(data.at(right), data.at(left))) {
                 best = right;
             }
 
-            if (!compare(data.at(best), data.at(index))) {
+            if (!compare{}(data.at(best), data.at(index))) {
                 break;
             }
 
