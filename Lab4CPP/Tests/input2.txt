@@ -1,0 +1,11 @@
+4 5
+A
+B
+C
+D
+A B 10
+A C 5
+B C 15
+B D 10
+C D 10
+A D

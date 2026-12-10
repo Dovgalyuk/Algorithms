@@ -1,0 +1,12 @@
+5 5
+S
+A
+B
+C
+T
+S A 8
+S B 5
+A C 3
+B C 4
+C T 6
+S T

@@ -1,0 +1,11 @@
+4 5
+S
+A
+B
+T
+S T 3
+S A 5
+A T 4
+S B 2
+B T 2
+S T
