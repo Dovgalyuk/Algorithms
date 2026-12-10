@@ -1,0 +1,3 @@
+hello huffman!
+aaaaabbbbcccdde
+spaces and repeated words: hello hello hello
