@@ -16,4 +16,4 @@ build/*
 out/
 data.txt
 results.csv
-plot.png
+*.png

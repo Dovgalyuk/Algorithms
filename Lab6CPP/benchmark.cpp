@@ -48,7 +48,7 @@ int main(int argc, char* argv[]) {
     }
 
     std::cout << "Testing DP...\n";
-    for (int n : {100, 500, 1000, 2000, 5000, 10000}) {
+    for (int n : {100, 500, 1000, 1500, 2000, 2500, 3000}) {
         std::string s1 = generateRandomString(n, gen);
         std::string s2 = generateRandomString(n, gen);
 
