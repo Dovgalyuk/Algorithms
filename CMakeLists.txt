@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.15)
 project(Algorithms)
 
 enable_testing()
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
 if (MSVC)
     # needs at least cmake 3.15
