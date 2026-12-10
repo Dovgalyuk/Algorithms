@@ -13,3 +13,7 @@ Release/*
 .vs/*
 build/*
 .vscode/*
+out/
+data.txt
+results.csv
+*.png
