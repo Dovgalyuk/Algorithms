@@ -1,4 +1,3 @@
-#undef NDEBUG
 #include "solver.h"
 #include <iostream>
 #include <cassert>
