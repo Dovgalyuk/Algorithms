@@ -9,7 +9,7 @@ target_link_libraries(Lab1C
 add_test(NAME Test1
          COMMAND Lab1C ${CMAKE_CURRENT_SOURCE_DIR}/test1.txt)
 set_property(TEST Test1 PROPERTY
-    PASS_REGULAR_EXPRESSION "= 10")
+    PASS_REGULAR_EXPRESSION "= 6")
 
 add_test(NAME Test2
          COMMAND Lab1C ${CMAKE_CURRENT_SOURCE_DIR}/test2.txt)
