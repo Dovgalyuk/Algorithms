@@ -15,6 +15,16 @@ private:
 
     Node* root;
 
+    size_t prefix(const std::string& first, const std::string& second) {
+        size_t i = 0;
+
+        while (i < first.size() && i < second.size() && first[i] == second[i]) {
+            i++;
+        }
+
+        return i;
+    }
+
     Node* find_by_key(const std::string& key) {
         Node* current = root;
         std::string k = key;
@@ -45,21 +55,12 @@ private:
         return current;
     }
 
+
 public:
     PrefixTree();
     ~PrefixTree();
 
-    size_t prefix(const std::string& first, const std::string& second) {
-        size_t i = 0;
 
-        while (i < first.size() && i < second.size() && first[i] == second[i]) {
-            i++;
-        }
-
-        return i;
-    }
-
-    
 };
 
 #endif //ALGORITHMS_POSTFIXTREE_H
