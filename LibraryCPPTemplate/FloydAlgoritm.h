@@ -48,7 +48,7 @@ FloydResult findLongestShortestPath(Graph<VL, double>& g) {
                 }
 
     FloydResult res;
-    double best = -1;
+    double best = -numeric_limits<double>::lowest();
     int bi = -1, bj = -1;
     for (size_t i = 0; i < n; ++i)
         for (size_t j = 0; j < n; ++j)

@@ -107,17 +107,18 @@ public:
     }
 
     void setEdgeLabel(const string& from, const string& to,
-                      const EdgeLabel& label) {
+        const EdgeLabel& label) {
         checkVertex_(from);
         checkVertex_(to);
         auto& lst = adjacency_[from];
         for (auto* it = lst.first(); it; it = it->next())
             if (it->data().to == to) {
-                it->data_.label = label;
+                removeEdge(from, to);
+                addEdge(from, to, label);
                 return;
             }
         throw GraphException("Edge not found: " + from + " -> " + to);
-    }
+}
 
     EdgeLabel getEdgeLabel(const string& from, const string& to) const {
         checkVertex_(from);
