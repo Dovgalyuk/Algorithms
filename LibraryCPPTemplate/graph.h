@@ -88,14 +88,6 @@ public:
         marks.resize(count);
     }
 
-    Graph(size_t row_count, size_t column_count)
-    {
-        size_t count = row_count * column_count;
-
-        edges.resize(count * count);
-        marks.resize(count);
-    }
-
     size_t add_vertex(VertexMark mark = VertexMark())
     {
         size_t old_count = marks.size();
