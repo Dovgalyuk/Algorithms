@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <stdexcept>
+#include <utility>
 
 template <typename Data> class Vector
 {
@@ -79,6 +80,14 @@ public:
     size_t size() const
     {
         return size_;
+    }
+
+    void swap(Vector &other) noexcept
+    {
+        using std::swap;
+        swap(size_, other.size_);
+        swap(capacity_, other.capacity_);
+        swap(array_, other.array_);
     }
 
     // Changes the vector size (may increase or decrease)

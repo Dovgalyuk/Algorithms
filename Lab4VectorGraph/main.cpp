@@ -11,6 +11,8 @@
 
 using namespace std;
 
+typedef Graph<int, string> GraphType;
+
 int main(int argc, char* argv[]){
     if(argc != 2){
         cout << "usage: graph_dijkstra <input_file>\n";
@@ -24,7 +26,7 @@ int main(int argc, char* argv[]){
         return 1;
     }
 
-    Graph<int, string> graph(0);
+    GraphType graph(0);
 
     if(!(input >> graph)){
         cout << "invalid graph\n";
@@ -51,9 +53,9 @@ int main(int argc, char* argv[]){
     const size_t count = graph.vertexCount();
 
     for(size_t vertex = 0; vertex < count; vertex++){
-        Graph<int, string>::NeighborIterator end = graph.neighborsEnd(vertex);
+        GraphType::NeighborIterator end = graph.neighborsEnd(vertex);
 
-        for(Graph<int, string>::NeighborIterator iterator = graph.neighborsBegin(vertex);
+        for(GraphType::NeighborIterator iterator = graph.neighborsBegin(vertex);
             iterator != end; iterator++){
             if(graph.getEdgeLabel(vertex, *iterator) < 0){
                 cout << "negative edge weight\n";
@@ -99,10 +101,10 @@ int main(int argc, char* argv[]){
             break;
         }
 
-        Graph<int, string>::NeighborIterator end =
+        GraphType::NeighborIterator end =
             graph.neighborsEnd(current);
 
-        for(Graph<int, string>::NeighborIterator iterator = graph.neighborsBegin(current);
+        for(GraphType::NeighborIterator iterator = graph.neighborsBegin(current);
             iterator != end; iterator++){
 
             size_t neighbor = *iterator;

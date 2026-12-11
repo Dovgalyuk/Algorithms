@@ -55,8 +55,8 @@ public:
             }
         }
 
-        vertexLabels_ = newLabels;
-        edgeCells_ = newCells;
+        vertexLabels_.swap(newLabels);
+        edgeCells_.swap(newCells);
         return oldCount;
     }
 
@@ -101,8 +101,8 @@ public:
             newFrom++;
         }
 
-        vertexLabels_ = newLabels;
-        edgeCells_ = newCells;
+        vertexLabels_.swap(newLabels);
+        edgeCells_.swap(newCells);
     }
 
     void setVertexLabel(size_t vertex, const VertexLabel &label)
