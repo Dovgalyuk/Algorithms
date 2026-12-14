@@ -28,6 +28,10 @@ private:
         bool isDeleted() const {
             return deleted;
         }
+
+        void restore() {
+            deleted = false;
+        }
     };
 
     typedef  Vector<Item> Items;
@@ -69,6 +73,15 @@ private:
 
             items.get(index).markDeleted();
             deletedCount++;
+
+            return true;
+        }
+
+        bool restore(size_t index) {
+            if (!items.get(index).isDeleted()) return false;
+
+            items.get(index).restore();
+            deletedCount--;
 
             return true;
         }
@@ -116,6 +129,21 @@ private:
 public:
     bool insert(const Data& data) {
         if (find(data)) return false;
+
+        // bool flag = false;
+        // int temp = 0;
+        //
+        // for (size_t i = 0; i < white.size(); i++) {
+        //     if (!white.get(i).isActive()) continue;
+        //
+        //     temp = binary_search(white.get(i).getItems(), data);
+        //
+        //     if (temp != -1 && white.get(i).getItems().get(temp).isDeleted()) {
+        //         white.get(i).restore(temp);
+        //
+        //         return true;
+        //     }
+        // }
 
         if (black.size() == 0) black.resize(1);
         
@@ -196,9 +224,13 @@ public:
         return false;
     }
 
-    size_t size() const;
+    size_t size() const {
+        return count;
+    };
 
-    bool empty() const;
+    bool empty() const {
+        return count == 0;
+    };
 };
 
 
