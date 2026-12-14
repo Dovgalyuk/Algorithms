@@ -228,6 +228,9 @@ public:
             if (temp != -1 && !white.get(i).getItems().get(temp).isDeleted()) {
                 white.get(i).remove(temp);
                 count--;
+
+                if (white.get(i).getDeletedCount() >= (white.get(i).getItems().size() / 2)) demote(i);
+
                 return true;
             }
         }
