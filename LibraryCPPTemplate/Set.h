@@ -230,6 +230,17 @@ public:
         return false;
     }
 
+    void compact(const Items& items, Items& result) {
+        result.resize(0);
+
+        for (size_t i = 0; i < items.size(); i++) {
+            if (items.get(i).isDeleted()) continue;
+            result.set(result.size(), items.get(i));
+        }
+    };
+
+    void demote(size_t index);
+
     size_t size() const {
         return count;
     };
