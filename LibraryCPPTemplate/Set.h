@@ -68,6 +68,10 @@ private:
             return deletedCount;
         }
 
+        void setDeletedCount(size_t c) {
+            deletedCount = c;
+        }
+
         bool remove(size_t index) {
             if (items.get(index).isDeleted()) return false;
 
@@ -149,6 +153,7 @@ public:
         Item item(data);
 
         black.get(0).getItems().set(0,item);
+        black.get(0).setDeletedCount(0);
 
         if (!black.get(0).isActive()) black.get(0).changeActive();
 
@@ -158,6 +163,8 @@ public:
             if (black.size() <= i + 1 ) black.resize(i + 2);
 
             merge(black.get(i).getItems(), white.get(i).getItems(), black.get(i + 1).getItems());
+
+            black.get(i + 1).setDeletedCount(black.get(i).getDeletedCount() + white.get(i).getDeletedCount());
 
             black.get(i).changeActive();
             white.get(i).changeActive();
