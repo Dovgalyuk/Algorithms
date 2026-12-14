@@ -128,22 +128,21 @@ private:
 
 public:
     bool insert(const Data& data) {
-        if (find(data)) return false;
+        int temp = 0;
 
-        // bool flag = false;
-        // int temp = 0;
-        //
-        // for (size_t i = 0; i < white.size(); i++) {
-        //     if (!white.get(i).isActive()) continue;
-        //
-        //     temp = binary_search(white.get(i).getItems(), data);
-        //
-        //     if (temp != -1 && white.get(i).getItems().get(temp).isDeleted()) {
-        //         white.get(i).restore(temp);
-        //
-        //         return true;
-        //     }
-        // }
+        for (size_t i = 0; i < white.size(); i++) {
+            if (!white.get(i).isActive()) continue;
+
+            temp = binary_search(white.get(i).getItems(), data);
+
+            if (temp != -1 && white.get(i).getItems().get(temp).isDeleted()) {
+                white.get(i).restore(temp);
+                count++;
+                return true;
+            }
+            
+            if (temp != -1 && !white.get(i).getItems().get(temp).isDeleted()) return false;
+        }
 
         if (black.size() == 0) black.resize(1);
         
