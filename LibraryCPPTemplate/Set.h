@@ -134,6 +134,57 @@ private:
         }
     }
 
+    int binary_search(const Items& items, const Data& data) {
+        int left = 0, right = static_cast<int>(items.size()) - 1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+
+            if (items.get(mid).getData() < data) {
+                left = mid + 1;
+            } else if (items.get(mid).getData() > data) {
+                right = mid - 1;
+            } else {
+                return mid;
+            }
+        }
+        return  -1;
+    }
+
+    void compact(const Items& items, Items& result) {
+        result.resize(0);
+
+        for (size_t i = 0; i < items.size(); i++) {
+            if (items.get(i).isDeleted()) continue;
+            result.set(result.size(), items.get(i));
+        }
+    };
+
+    void demote(size_t index) {
+        if (index == 0) {
+            white.get(index).changeActive();
+            return;
+        }
+
+        Items temp;
+        compact(white.get(index).getItems(), temp);
+
+        if (!white.get(index - 1).isActive()) {
+
+            white.get(index - 1).setItems(temp);
+            white.get(index - 1).setDeletedCount(0);
+
+            white.get(index - 1).changeActive();
+            white.get(index).changeActive();
+            return;
+        }
+
+        merge(temp, white.get(index - 1).getItems(), white.get(index).getItems());
+
+        white.get(index).setDeletedCount(white.get(index - 1).getDeletedCount());
+        white.get(index - 1).changeActive();
+    }
+    
 public:
     bool insert(const Data& data) {
         int temp = 0;
@@ -187,23 +238,6 @@ public:
         return true;
     }
 
-    int binary_search(const Items& items, const Data& data) {
-        int left = 0, right = static_cast<int>(items.size()) - 1;
-
-        while (left <= right) {
-            int mid = left + (right - left) / 2;
-
-            if (items.get(mid).getData() < data) {
-                left = mid + 1;
-            } else if (items.get(mid).getData() > data) {
-                right = mid - 1;
-            } else {
-                return mid;
-            }
-        }
-        return  -1;
-    }
-
     bool find(const Data& data) {
         int temp = 0;
 
@@ -235,40 +269,6 @@ public:
             }
         }
         return false;
-    }
-
-    void compact(const Items& items, Items& result) {
-        result.resize(0);
-
-        for (size_t i = 0; i < items.size(); i++) {
-            if (items.get(i).isDeleted()) continue;
-            result.set(result.size(), items.get(i));
-        }
-    };
-
-    void demote(size_t index) {
-        if (index == 0) {
-            white.get(index).changeActive();
-            return;
-        }
-
-        Items temp;
-        compact(white.get(index).getItems(), temp);
-
-        if (!white.get(index - 1).isActive()) {
-            
-            white.get(index - 1).setItems(temp);
-            white.get(index - 1).setDeletedCount(0);
-            
-            white.get(index - 1).changeActive();
-            white.get(index).changeActive();
-            return;
-        }
-
-        merge(temp, white.get(index - 1).getItems(), white.get(index).getItems());
-
-        white.get(index).setDeletedCount(white.get(index - 1).getDeletedCount());
-        white.get(index - 1).changeActive();
     }
 
     size_t size() const {
