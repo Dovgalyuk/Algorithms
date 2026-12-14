@@ -3,18 +3,23 @@
 #include <string>
 
 #include "prefixTree.h"
-#include "vector.h"
 
 class AssociativeArray {
-public:
-    struct Item {
-        std::string key;
-        std::string value;
-    };
 private:
     PrefixTree tree;
 
 public:
+    void insert(const std::string& key, const std::string& value) {
+        tree.insert(key, value);
+    }
+
+    const std::string* find(const std::string& key) const{
+        return tree.find(key);
+    }
+
+    bool remove(const std::string& key) {
+        return tree.remove(key);
+    }
 };
 
 #endif //ALGORITHMS_ASSOCIATIVEARRAY_H
