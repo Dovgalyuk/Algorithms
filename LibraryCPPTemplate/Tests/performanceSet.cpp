@@ -3,6 +3,8 @@
 #include <chrono>
 
 #include "Set.h"
+#include "vector.h"
+#include "generator.h"
 
 typedef Set<std::string> MySet;
 typedef std::chrono::steady_clock Clock;
@@ -23,10 +25,13 @@ int main() {
 
 int performanceTest(size_t N) {
     MySet set;
+    Generator generator;
+
+    Vector<std::string> data = generator.generate(N);
 
     auto start = Clock::now();
     for (size_t i = 0; i < N; ++i) {
-        if (!set.insert(std::to_string(i))) {
+        if (!set.insert(data.get(i))) {
             std::cout << "Invalid insert el\n";
             return 1;
         }
@@ -44,7 +49,7 @@ int performanceTest(size_t N) {
 
     start = Clock::now();
     for (size_t i = 0; i < N; ++i) {
-        if (!set.find(std::to_string(i))) {
+        if (!set.find(data.get(i))) {
             std::cout << "Invalid search el\n";
             return 1;
         }
@@ -54,11 +59,17 @@ int performanceTest(size_t N) {
     duration = std::chrono::duration<double>(end - start);
 
     std::cout << "search time (s): " << duration.count() << '\n';
+    
+    Generator::Strings invalidData;
+    invalidData.resize(N);
 
+    for (size_t i = 0; i < N; ++i) {
+        invalidData.set(i, std::to_string(N + i));
+    }
 
     start = Clock::now();
-    for (size_t i = N; i < 2 * N; ++i) {
-        if (set.find(std::to_string(i))) {
+    for (size_t i = 0; i < N; ++i) {
+        if (set.find(invalidData.get(i))) {
             std::cout << "Invalid search el\n";
             return 1;
         }
@@ -72,7 +83,7 @@ int performanceTest(size_t N) {
 
     start = Clock::now();
     for (size_t i = 0; i < N; ++i) {
-        if (!set.remove(std::to_string(i))) {
+        if (!set.remove(data.get(i))) {
             std::cout << "Invalid remove el\n";
             return 1;
         }
