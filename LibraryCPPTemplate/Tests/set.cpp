@@ -128,5 +128,38 @@ int main() {
         return 1;
     }
 
+    set.insert("hedgehog");
+    set.insert("fox");
+    set.insert("bird");
+
+    set.remove("banana");
+
+    std::string expected[] = {"apple", "bird", "felix", "fox", "hedgehog", "orange"};
+
+    size_t expected_size = sizeof(expected) / sizeof(expected[0]);
+
+    auto it = set.iterator();
+    size_t i = 0;
+
+    while (it.hasNext()) {
+        if (i >= expected_size) {
+            std::cout << "Index out of range\n";
+            return 1;
+        }
+
+        if (it.next() == expected[i]) {
+            i++;
+            continue;
+        }
+
+        std::cout << "not same\n";
+        return 1;
+    }
+
+    if (i != expected_size) {
+        std::cout << "Invalid iterator size\n";
+        return 1;
+    }
+
     return 0;
 }
