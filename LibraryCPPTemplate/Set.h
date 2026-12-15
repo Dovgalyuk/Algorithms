@@ -251,13 +251,11 @@ public:
 
             temp = binary_search(white.get(i).getItems(), data);
 
-            if (temp != -1 && white.get(i).getItems().get(temp).isDeleted()) {
-                white.get(i).restore(temp);
-                count++;
-                return true;
-            }
-            
-            if (temp != -1 && !white.get(i).getItems().get(temp).isDeleted()) return false;
+            if (temp == -1) continue;
+
+            if (!white.get(i).restore(temp)) return false;
+
+            count++;
         }
 
         if (black.size() == 0) black.resize(1);
@@ -316,8 +314,7 @@ public:
 
             temp = binary_search(white.get(i).getItems(), data);
 
-            if (temp != -1 && !white.get(i).getItems().get(temp).isDeleted()) {
-                white.get(i).remove(temp);
+            if (temp != -1 && white.get(i).remove(temp)) {
                 count--;
 
                 if (white.get(i).getDeletedCount() >= (white.get(i).getItems().size() / 2)) demote(i);
