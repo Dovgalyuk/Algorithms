@@ -146,6 +146,11 @@ public:
         destroy(root);
     }
 
+    struct Item {
+        std::string key;
+        std::string value;
+    };
+
     void insert(const std::string& key, const std::string& value) {
         Node* current = root;
         std::string k = key;
@@ -222,6 +227,71 @@ public:
         return remove_recursive(root, key);
     }
 
+    struct Iterator {
+    private:
+        struct State {
+            Node* node = nullptr;
+            std::string key;
+        };
+
+        using VectorState = Vector<State>;
+
+        VectorState stack;
+        State current;
+
+        void find_next() {
+            current = State{};
+
+            while (stack.size() > 0) {
+                State state = stack.get(stack.size() - 1);
+                stack.resize(stack.size() - 1);
+
+                for (size_t i = state.node->children.size(); i > 0; i--) {
+                    Node* child = state.node->children.get(i-1);
+
+                    size_t index = stack.size();
+                    stack.resize(index + 1);
+
+                    stack.set(index, State{child, state.key + child->prefix});
+                }
+
+                if (state.node->hasValue) {
+                    current = state;
+                    return;
+                }
+            }
+        }
+
+    public:
+        Iterator(Node* node = nullptr) {
+            if (node != nullptr) {
+                stack.resize(1);
+                stack.set(0, State{node, node->prefix});
+            }
+
+            find_next();
+        }
+
+        bool hasNext() {
+            return current.node != nullptr;
+        }
+
+        Item next() {
+            if (!hasNext()) {
+                return Item();
+            }
+
+            Item item{current.key, current.node->value};
+
+            find_next();
+
+            return item;
+        }
+    };
+
+    Iterator iterator() const {
+        return Iterator(root);
+    }
 };
 
 #endif //ALGORITHMS_PREFIXTREE_H

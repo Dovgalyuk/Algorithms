@@ -20,6 +20,10 @@ public:
     bool remove(const std::string& key) {
         return tree.remove(key);
     }
+
+    PrefixTree::Iterator iterator() const{
+        return tree.iterator();
+    }
 };
 
 #endif //ALGORITHMS_ASSOCIATIVEARRAY_H
