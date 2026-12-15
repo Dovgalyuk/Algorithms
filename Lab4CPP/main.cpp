@@ -4,62 +4,59 @@
 #include <exception>
 #include <fstream>
 #include <iostream>
-#include <limits>
 #include <string>
-#include <vector>
+
+struct Path
+{
+    long long distance;
+    std::size_t next;
+};
 
 using NamedGraph = Graph<int, std::string>;
-using Distances = std::vector<std::vector<long long>>;
-using NextVertices = std::vector<std::vector<std::size_t>>;
+using PathGraph = Graph<Path, std::string>;
 
-const long long INF = std::numeric_limits<long long>::max();
-
-bool floyd(const NamedGraph &graph, Distances &distance, NextVertices &next)
+bool floyd(const NamedGraph &graph, PathGraph &paths)
 {
     const std::size_t count = graph.size();
     for (std::size_t from = 0; from < count; ++from)
     {
-        distance[from][from] = 0;
         for (auto neighbor = graph.neighbors(from); neighbor.valid(); neighbor.advance())
         {
             const std::size_t to = neighbor.vertex();
             const int weight = graph.edge_label(from, to);
-            if (weight < distance[from][to])
+            if (from == to && weight < 0)
             {
-                distance[from][to] = weight;
-                next[from][to] = to;
+                return false;
             }
+            paths.add_edge(from, to, {weight, to});
         }
-        if (distance[from][from] < 0)
-        {
-            return false;
-        }
+        paths.add_edge(from, from, {0, from});
     }
 
     for (std::size_t via = 0; via < count; ++via)
     {
         for (std::size_t from = 0; from < count; ++from)
         {
-            if (distance[from][via] == INF)
+            if (!paths.has_edge(from, via))
             {
                 continue;
             }
+            const Path first = paths.edge_label(from, via);
             for (std::size_t to = 0; to < count; ++to)
             {
-                if (distance[via][to] == INF)
+                if (!paths.has_edge(via, to))
                 {
                     continue;
                 }
 
-                const long long through = distance[from][via] + distance[via][to];
-                if (through < distance[from][to])
+                const long long through = first.distance + paths.edge_label(via, to).distance;
+                if (!paths.has_edge(from, to) || through < paths.edge_label(from, to).distance)
                 {
-                    distance[from][to] = through;
-                    next[from][to] = next[from][via];
                     if (from == to && through < 0)
                     {
                         return false;
                     }
+                    paths.add_edge(from, to, {through, first.next});
                 }
             }
         }
@@ -70,9 +67,8 @@ bool floyd(const NamedGraph &graph, Distances &distance, NextVertices &next)
 int print_longest_shortest_path(const NamedGraph &graph)
 {
     const std::size_t count = graph.size();
-    Distances distance(count, std::vector<long long>(count, INF));
-    NextVertices next(count, std::vector<std::size_t>(count, count));
-    if (!floyd(graph, distance, next))
+    PathGraph paths(count);
+    if (!floyd(graph, paths))
     {
         std::cerr << "NEGATIVE CYCLE\n";
         return 1;
@@ -84,11 +80,12 @@ int print_longest_shortest_path(const NamedGraph &graph)
     {
         for (std::size_t to = 0; to < count; ++to)
         {
-            if (from == to || distance[from][to] == INF)
+            if (from == to || !paths.has_edge(from, to))
             {
                 continue;
             }
-            if (start == count || distance[from][to] > distance[start][finish])
+            if (start == count ||
+                paths.edge_label(from, to).distance > paths.edge_label(start, finish).distance)
             {
                 start = from;
                 finish = to;
@@ -102,11 +99,11 @@ int print_longest_shortest_path(const NamedGraph &graph)
         return 0;
     }
 
-    std::cout << distance[start][finish] << '\n';
+    std::cout << paths.edge_label(start, finish).distance << '\n';
     std::cout << graph.vertex_label(start);
     while (start != finish)
     {
-        start = next[start][finish];
+        start = paths.edge_label(start, finish).next;
         std::cout << " -> " << graph.vertex_label(start);
     }
     std::cout << '\n';
