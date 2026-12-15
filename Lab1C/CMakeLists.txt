@@ -1,10 +1,8 @@
 add_executable(Lab1C lab1.cpp)
 target_include_directories(Lab1C PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../LibraryCPPTemplate
-    ${CMAKE_CURRENT_SOURCE_DIR}/../LibraryCPP)
 target_link_libraries(Lab1C
-    LibraryCPPTemplate
-    LibraryCPP)
+    LibraryCPPTemplate)
 
 add_test(NAME Test1
          COMMAND Lab1C ${CMAKE_CURRENT_SOURCE_DIR}/test1.txt)
