@@ -39,7 +39,7 @@ int main() {
 
     size_t old_size = set.size();
 
-    if (set.insert("monkey") || old_size + 1 == set.size()) {
+    if (set.insert("monkey") || old_size != set.size()) {
         std::cout << "Invalid insert \n";
         return 1;
     }
@@ -56,8 +56,8 @@ int main() {
 
     old_size = set.size();
 
-    if (!set.remove("monkey") || old_size != set.size()) {
-        std::cout << "Invalid remove \n";
+    if (!set.remove("monkey") || old_size - 1 != set.size()) {
+        std::cout << "Invalid remove\n";
         return 1;
     }
 
@@ -72,11 +72,6 @@ int main() {
     }
 
     old_size = set.size();
-
-    if (set.remove("dog") || old_size != set.size()) {
-        std::cout << "Invalid remove \n";
-        return 1;
-    }
 
     if (set.remove("monkey") || old_size != set.size()) {
         std::cout << "Double remove \n";

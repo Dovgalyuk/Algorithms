@@ -132,15 +132,15 @@ private:
     }
 
     int binary_search(const Items& items, const Data& data) {
-        size_t left = 0, right = items.size() - 1;
+        size_t left = 0, right = items.size();
 
-        while (left <= right) {
-            int mid = left + (right - left) / 2;
+        while (left < right) {
+            size_t mid = left + (right - left) / 2;
 
             if (items.get(mid).getData() < data) {
                 left = mid + 1;
             } else if (items.get(mid).getData() > data) {
-                right = mid - 1;
+                right = mid;
             } else {
                 return mid;
             }
