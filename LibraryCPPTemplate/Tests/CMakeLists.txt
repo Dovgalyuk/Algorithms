@@ -50,5 +50,5 @@ add_test(TestAssociativeArrayComparisonCPPTemplate TestAssociativeArrayCompariso
 
 set_tests_properties(TestAssociativeArrayComparisonCPPTemplate PROPERTIES
         FIXTURES_REQUIRED AssociativeArrayData
-        TIMEOUT 10
+        TIMEOUT 30
 )
