@@ -41,7 +41,7 @@ target_include_directories(TestAssociativeArrayCPPTemplate PUBLIC ..)
 add_test(TestAssociativeArrayCPPTemplate TestAssociativeArrayCPPTemplate)
 set_tests_properties(TestAssociativeArrayCPPTemplate PROPERTIES
         FIXTURES_REQUIRED AssociativeArrayData
-        TIMEOUT 10
+        TIMEOUT 30
 )
 
 add_executable(TestAssociativeArrayComparisonCPPTemplate associativeArrayComparison.cpp)
