@@ -1,13 +1,42 @@
+#undef NDEBUG
 #include "solver.h"
+#include "solver_common.h"
 #include <iostream>
 #include <cassert>
 
-void printInt(Int x) {
-    if (x == 0) { std::cout << 0; return; }
-    if (x < 0) { std::cout << '-'; x = -x; }
+std::string intToString(Int x) {
+    if (x == 0) return "0";
+    bool neg = (x < 0);
+    if (neg) x = -x;
     std::string s;
-    while (x > 0) { s += char('0' + x % 10); x /= 10; }
-    for (int i = (int)s.size() - 1; i >= 0; --i) std::cout << s[i];
+    while (x > 0) {
+        s += char('0' + x % 10);
+        x /= 10;
+    }
+    if (neg) s += '-';
+    std::string res;
+    res.reserve(s.size());
+    for (int i = (int)s.size() - 1; i >= 0; --i) res += s[i];
+    return res;
+}
+
+void printInt(Int x) {
+    std::cout << intToString(x);
+}
+
+std::string buildExpression(
+    const std::vector<Int>& nums,
+    const std::vector<char>& ops,
+    const std::vector<std::vector<std::array<Choice, 2>>>& bestChoice,
+    int l,
+    int r,
+    bool wantMax) {
+    if (l == r) return intToString(nums[l]);
+    const Choice& ch = bestChoice[l][r][wantMax ? 1 : 0];
+    if (ch.k == -1) return "?";
+    return "(" + buildExpression(nums, ops, bestChoice, l, ch.k, ch.leftMax) +
+           ops[ch.k] +
+           buildExpression(nums, ops, bestChoice, ch.k + 1, r, ch.rightMax) + ")";
 }
 
 void parseExpression(const std::string& s, std::vector<Int>& nums, std::vector<char>& ops) {

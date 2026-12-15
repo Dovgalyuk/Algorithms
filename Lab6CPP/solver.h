@@ -12,5 +12,6 @@ Int evaluateExpression(const std::string& s);
 
 Int solve(const std::vector<Int>& nums, const std::vector<char>& ops);
 std::string getOptimalExpression(const std::vector<Int>& nums, const std::vector<char>& ops);
+std::string algorithmName();
 
 #endif
