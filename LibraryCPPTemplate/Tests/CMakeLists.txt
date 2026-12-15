@@ -19,3 +19,9 @@
  target_include_directories(TestVectorCPPTemplate PUBLIC ..)
  add_test(TestVectorCPPTemplate TestVectorCPPTemplate)
  set_tests_properties(TestVectorCPPTemplate PROPERTIES TIMEOUT 10)
+
+add_executable(TestSetCPPTemplate set.cpp)
+target_include_directories(TestSetCPPTemplate PUBLIC ..)
+add_test(TestSetCPPTemplate TestSetCPPTemplate)
+set_tests_properties(TestSetCPPTemplate PROPERTIES TIMEOUT 10)
+
