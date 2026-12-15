@@ -1,6 +1,7 @@
 #ifndef SET_TEMPLATE_H
 #define SET_TEMPLATE_H
 
+#include "iterator.h"
 #include "vector.h"
 
 template <typename Data>
@@ -186,6 +187,62 @@ private:
     }
     
 public:
+
+    class SetIterator : public Iterator<Data> {
+    private:
+        const Segments& items;
+        Vector<size_t> indexes;
+        size_t count = 0;
+
+    public:
+        SetIterator(const Segments& items, size_t c) : items(items), count(c) {
+            indexes.resize(items.size());
+        }
+
+        bool hasNext() const override {
+            return count != 0;
+        }
+
+        Data next() override {
+            if (!hasNext()) throw std::out_of_range("no next item");
+
+            size_t min = items.size();
+
+            for (size_t i = 0; i < items.size(); i++) {
+                if (!items.get(i).isActive()) continue;
+
+                size_t& s = indexes.get(i);
+
+                while (s < items.get(i).getItems().size() && items.get(i).getItems().get(s).isDeleted()) {
+                    s++;
+                }
+
+                if (s == items.get(i).getItems().size()) continue;
+
+                if (min == items.size()) {
+                    min = i;
+                    continue;
+                }
+
+                if (items.get(i).getItems().get(s).getData() < items.get(min).getItems().get(indexes.get(min)).getData()) min = i;
+            }
+
+            if (min == items.size()) throw std::out_of_range("no next item");
+
+            Data el = items.get(min).getItems().get(indexes.get(min)).getData();
+
+            ++indexes.get(min);
+
+            count--;
+
+            return el;
+        }
+    };
+
+    SetIterator iterator() {
+        return SetIterator(white, count);
+    }
+
     bool insert(const Data& data) {
         int temp = 0;
 
