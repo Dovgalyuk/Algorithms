@@ -234,9 +234,7 @@ public:
             std::string key;
         };
 
-        using VectorState = Vector<State>;
-
-        VectorState stack;
+        Vector<State> stack;
         State current;
 
         void find_next() {
