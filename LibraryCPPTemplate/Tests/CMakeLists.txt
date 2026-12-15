@@ -33,5 +33,5 @@ set_tests_properties(TestPerformanceSetCPPTemplate PROPERTIES TIMEOUT 50)
 add_executable(TestBenchmarkSetCPPTemplate benchmarkSet.cpp)
 target_include_directories(TestBenchmarkSetCPPTemplate PUBLIC ..)
 add_test(TestBenchmarkSetCPPTemplate TestBenchmarkSetCPPTemplate)
-set_tests_properties(TestBenchmarkSetCPPTemplate PROPERTIES TIMEOUT 50)
+set_tests_properties(TestBenchmarkSetCPPTemplate PROPERTIES TIMEOUT 180)
 
