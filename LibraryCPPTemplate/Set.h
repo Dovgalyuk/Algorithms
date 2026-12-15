@@ -56,10 +56,6 @@ private:
         const Items& getItems() const {
             return items;
         }
-        
-        void setItems(const Items& changeItems) {
-            items = changeItems;
-        }
 
         bool isActive() const {
             return active;
@@ -136,7 +132,7 @@ private:
     }
 
     int binary_search(const Items& items, const Data& data) {
-        int left = 0, right = static_cast<int>(items.size()) - 1;
+        size_t left = 0, right = items.size() - 1;
 
         while (left <= right) {
             int mid = left + (right - left) / 2;
@@ -172,7 +168,7 @@ private:
 
         if (!white.get(index - 1).isActive()) {
 
-            white.get(index - 1).setItems(temp);
+            white.get(index - 1).getItems() = temp;
             white.get(index - 1).setDeletedCount(0);
 
             white.get(index - 1).changeActive();
