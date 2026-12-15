@@ -1,44 +1,78 @@
 #include <iostream>
 #include <string>
+#include <chrono>
+
 #include "Set.h"
 
 typedef Set<std::string> MySet;
+typedef std::chrono::steady_clock Clock;
 
 int main() {
     MySet set;
     const size_t N = 1000000;
 
+    auto start = Clock::now();
     for (size_t i = 0; i < N; ++i) {
         if (!set.insert(std::to_string(i))) {
             std::cout << "Invalid insert el\n";
             return 1;
         }
     }
+    auto end = Clock::now();
+
+    auto duration = std::chrono::duration<double>(end - start);
+
+    std::cout << "insert time (s): " << duration.count() << '\n';
     
     if (set.size() != N) {
         std::cout << "Invalid set size\n";
         return 1;
     }
 
+    start = Clock::now();
     for (size_t i = 0; i < N; ++i) {
         if (!set.find(std::to_string(i))) {
             std::cout << "Invalid search el\n";
             return 1;
         }
     }
+    end = Clock::now();
 
+    duration = std::chrono::duration<double>(end - start);
+
+    std::cout << "search time (s): " << duration.count() << '\n';
+
+
+    start = Clock::now();
     for (size_t i = N; i < 2 * N; ++i) {
         if (set.find(std::to_string(i))) {
             std::cout << "Invalid search el\n";
             return 1;
         }
     }
+    end = Clock::now();
 
+    duration = std::chrono::duration<double>(end - start);
+
+    std::cout << "search of inv time (s): " << duration.count() << '\n';
+
+
+    start = Clock::now();
     for (size_t i = 0; i < N; ++i) {
         if (!set.remove(std::to_string(i))) {
             std::cout << "Invalid remove el\n";
             return 1;
         }
+    }
+    end = Clock::now();
+
+    duration = std::chrono::duration<double>(end - start);
+
+    std::cout << "remove time (s): " << duration.count() << '\n';
+
+    if (!set.empty() || set.size() != 0) {
+        std::cout << "Invalid empty set\n";
+        return 1;
     }
 
     return 0;
