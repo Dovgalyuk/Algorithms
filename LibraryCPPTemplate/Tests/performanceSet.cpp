@@ -7,9 +7,22 @@
 typedef Set<std::string> MySet;
 typedef std::chrono::steady_clock Clock;
 
+int performanceTest(size_t N);
+
 int main() {
+    for (size_t N = 62500; N <= 1000000; N *= 2) {
+        if (performanceTest(N) != 0) {
+            return 1;
+        }
+
+        std::cout << '\n';
+    }
+
+    return 0;
+}
+
+int performanceTest(size_t N) {
     MySet set;
-    const size_t N = 1000000;
 
     auto start = Clock::now();
     for (size_t i = 0; i < N; ++i) {
@@ -23,7 +36,7 @@ int main() {
     auto duration = std::chrono::duration<double>(end - start);
 
     std::cout << "insert time (s): " << duration.count() << '\n';
-    
+
     if (set.size() != N) {
         std::cout << "Invalid set size\n";
         return 1;
