@@ -1,5 +1,4 @@
 #include "lcs.h"
-#include <vector>
 #include <algorithm>
 
 int lcs_brute_force(const std::string& s1, const std::string& s2, int i, int j) {
@@ -15,7 +14,7 @@ int lcs_brute_force(const std::string& s1, const std::string& s2, int i, int j) 
     );
 }
 
-int lcs_memoized_helper(const std::string& s1, const std::string& s2, int i, int j, std::vector<std::vector<int>>& memo) {
+int lcs_memoized_helper(const std::string& s1, const std::string& s2, int i, int j, MemoTable& memo) {
     if (i == 0 || j == 0) return 0;
 
     if (memo[i][j] != -1) return memo[i][j];
@@ -35,6 +34,6 @@ int lcs_memoized_helper(const std::string& s1, const std::string& s2, int i, int
 int lcs_dp(const std::string& s1, const std::string& s2) {
     int n = s1.length();
     int m = s2.length();
-    std::vector<std::vector<int>> memo(n + 1, std::vector<int>(m + 1, -1));
+    MemoTable memo(n + 1, std::vector<int>(m + 1, -1));
     return lcs_memoized_helper(s1, s2, n, m, memo);
 }
