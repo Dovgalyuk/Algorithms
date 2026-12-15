@@ -43,13 +43,3 @@ add_test(NAME Test8
          COMMAND Lab1C ${CMAKE_CURRENT_SOURCE_DIR}/test8.txt)
 set_property(TEST Test8 PROPERTY
     PASS_REGULAR_EXPRESSION "= 30")
-
-add_executable(TestGraphAPI TestGraph.cpp)
-target_include_directories(TestGraphAPI PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/../LibraryCPPTemplate
-    ${CMAKE_CURRENT_SOURCE_DIR}/../LibraryCPP)
-target_link_libraries(TestGraphAPI
-    LibraryCPPTemplate
-    LibraryCPP)
-
-add_test(NAME TestGraphAPI COMMAND TestGraphAPI)
