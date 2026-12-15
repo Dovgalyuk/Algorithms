@@ -161,5 +161,22 @@ int main() {
         return 1;
     }
 
+    for (size_t ind = 0; ind < expected_size; ind++) {
+        if (!set.remove(expected[ind])) {
+            std::cout << "invalid remove element";
+            return 1;
+        }
+    }
+
+    if (!set.empty() || set.size() != 0) {
+        std::cout << "Invalid empty set\n";
+        return 1;
+    }
+
+    if (set.iterator().hasNext()) {
+        std::cout << "Invalid empty iterator\n";
+        return 1;
+    }
+
     return 0;
 }
