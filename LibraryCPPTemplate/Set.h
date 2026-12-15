@@ -252,6 +252,7 @@ public:
             if (!white.get(i).restore(temp)) return false;
 
             count++;
+            return true;
         }
 
         if (black.size() == 0) black.resize(1);
