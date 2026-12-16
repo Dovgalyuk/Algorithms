@@ -3,8 +3,61 @@
 #include <vector>
 #include <limits>
 #include <algorithm>
-#include <cstdlib>
+#include <cmath>
 #include "graph.h"
+
+void triangle_center(int vertex, int side, double& x, double& y)
+{
+    int upCount = side * (side + 1) / 2;
+    int row = 0;
+    int column = 0;
+    bool up = vertex < upCount;
+    int index = up ? vertex : vertex - upCount;
+    int rowLength = up ? side : side - 1;
+
+    while (index >= rowLength - row)
+    {
+        index -= rowLength - row;
+        ++row;
+    }
+
+    column = index;
+
+    double x1, y1, x2, y2, x3, y3;
+
+    if (up)
+    {
+        x1 = row + column * 0.5;
+        y1 = column * 0.8660254037844386;
+        x2 = row + 1 + column * 0.5;
+        y2 = y1;
+        x3 = row + (column + 1) * 0.5;
+        y3 = (column + 1) * 0.8660254037844386;
+    }
+    else
+    {
+        x1 = row + 1 + column * 0.5;
+        y1 = column * 0.8660254037844386;
+        x2 = row + (column + 1) * 0.5;
+        y2 = (column + 1) * 0.8660254037844386;
+        x3 = row + 1 + (column + 1) * 0.5;
+        y3 = (column + 1) * 0.8660254037844386;
+    }
+
+    x = (x1 + x2 + x3) / 3.0;
+    y = (y1 + y2 + y3) / 3.0;
+}
+
+double heuristic(int first, int finish, int side, int minCost)
+{
+    double x1, y1, x2, y2;
+    triangle_center(first, side, x1, y1);
+    triangle_center(finish, side, x2, y2);
+
+    double dx = x1 - x2;
+    double dy = y1 - y2;
+    return minCost * std::sqrt(dx * dx + dy * dy) * 1.1547005383792517;
+}
 
 int main(int argc, char* argv[])
 {
@@ -20,15 +73,14 @@ int main(int argc, char* argv[])
 
     std::istream& input = argc > 1 ? file : std::cin;
 
-    int rows, columns;
-    input >> rows >> columns;
+    int side;
+    input >> side;
 
-    if (!input || rows <= 0 || columns <= 0)
+    if (!input || side <= 0)
         return 1;
 
-    int count = rows * columns * 2;
-
-    Graph<int, int> graph(rows, columns);
+    int count = side * side;
+    Graph<int, int> graph(side);
     std::vector<int> costs(count);
 
     int minCost = std::numeric_limits<int>::max();
@@ -44,23 +96,11 @@ int main(int argc, char* argv[])
         minCost = std::min(minCost, costs[i]);
     }
 
-    int startRow, startColumn, startTriangle;
-    int endRow, endColumn, endTriangle;
+    int start, finish;
+    input >> start >> finish;
 
-    input >> startRow >> startColumn >> startTriangle;
-    input >> endRow >> endColumn >> endTriangle;
-
-    if (!input ||
-        startRow < 0 || startRow >= rows ||
-        startColumn < 0 || startColumn >= columns ||
-        startTriangle < 0 || startTriangle > 1 ||
-        endRow < 0 || endRow >= rows ||
-        endColumn < 0 || endColumn >= columns ||
-        endTriangle < 0 || endTriangle > 1)
+    if (!input || start < 0 || start >= count || finish < 0 || finish >= count)
         return 1;
-
-    int start = (startRow * columns + startColumn) * 2 + startTriangle;
-    int finish = (endRow * columns + endColumn) * 2 + endTriangle;
 
     std::vector<long long> distance(count, std::numeric_limits<long long>::max());
     std::vector<int> parent(count, -1);
@@ -78,12 +118,8 @@ int main(int argc, char* argv[])
         {
             if (open[i] &&
                 (current == -1 ||
-                    distance[i] + minCost *
-                    (std::abs(i / 2 / columns - endRow) +
-                        std::abs(i / 2 % columns - endColumn)) <
-                    distance[current] + minCost *
-                    (std::abs(current / 2 / columns - endRow) +
-                        std::abs(current / 2 % columns - endColumn))))
+                    distance[i] + heuristic(i, finish, side, minCost) <
+                    distance[current] + heuristic(current, finish, side, minCost)))
             {
                 current = i;
             }
@@ -124,18 +160,17 @@ int main(int argc, char* argv[])
 
     std::vector<int> path;
 
-    for (int v = finish; v != -1; v = parent[v])
-        path.push_back(v);
+    for (int vertex = finish; vertex != -1; vertex = parent[vertex])
+        path.push_back(vertex);
 
     std::reverse(path.begin(), path.end());
 
     std::cout << "Minimum cost: " << distance[finish] << "\n";
     std::cout << "Path: ";
 
-    for (int v : path)
-        std::cout << v << " ";
+    for (int vertex : path)
+        std::cout << vertex << " ";
 
     std::cout << "\n";
-
     return 0;
 }

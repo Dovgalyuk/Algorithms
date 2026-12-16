@@ -3,11 +3,11 @@ target_include_directories(Lab4 PRIVATE ../LibraryCPPTemplate)
 
 add_test(NAME Lab4Test1
     COMMAND Lab4 "${CMAKE_CURRENT_SOURCE_DIR}/Tests/input1.txt")
-set_tests_properties(Lab4Test1 PROPERTIES PASS_REGULAR_EXPRESSION "Minimum cost: 9")
+set_tests_properties(Lab4Test1 PROPERTIES PASS_REGULAR_EXPRESSION "Minimum cost: 7")
 
 add_test(NAME Lab4Test2
     COMMAND Lab4 "${CMAKE_CURRENT_SOURCE_DIR}/Tests/input2.txt")
-set_tests_properties(Lab4Test2 PROPERTIES PASS_REGULAR_EXPRESSION "Minimum cost: 13")
+set_tests_properties(Lab4Test2 PROPERTIES PASS_REGULAR_EXPRESSION "Minimum cost: 6")
 
 add_test(NAME Lab4Test3
     COMMAND Lab4 "${CMAKE_CURRENT_SOURCE_DIR}/Tests/input3.txt")
@@ -15,8 +15,8 @@ set_tests_properties(Lab4Test3 PROPERTIES PASS_REGULAR_EXPRESSION "Minimum cost:
 
 add_test(NAME Lab4Test4
     COMMAND Lab4 "${CMAKE_CURRENT_SOURCE_DIR}/Tests/input4.txt")
-set_tests_properties(Lab4Test4 PROPERTIES PASS_REGULAR_EXPRESSION "Minimum cost: 16")
+set_tests_properties(Lab4Test4 PROPERTIES PASS_REGULAR_EXPRESSION "Minimum cost: 14")
 
 add_test(NAME Lab4Test5
     COMMAND Lab4 "${CMAKE_CURRENT_SOURCE_DIR}/Tests/input5.txt")
-set_tests_properties(Lab4Test5 PROPERTIES PASS_REGULAR_EXPRESSION "Minimum cost: 15")
+set_tests_properties(Lab4Test5 PROPERTIES PASS_REGULAR_EXPRESSION "Minimum cost: 24")

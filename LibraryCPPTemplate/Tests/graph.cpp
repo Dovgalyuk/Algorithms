@@ -7,9 +7,9 @@ bool checkGraph()
 {
     try
     {
-        Graph<int, int> graph(2, 2);
+        Graph<int, int> graph(2);
 
-        if (graph.size() != 8)
+        if (graph.size() != 4)
             return false;
 
         for (size_t i = 0; i < graph.size(); ++i)
@@ -23,7 +23,7 @@ bool checkGraph()
 
         Vector<int> data = graph.get_vertex_data();
 
-        if (data.size() != 8)
+        if (data.size() != 4)
             return false;
 
         for (size_t i = 0; i < data.size(); ++i)
@@ -34,12 +34,18 @@ bool checkGraph()
 
         auto it = graph.neighbors(0);
 
-        if (it.next() != 1 || it.next() != 3 || it.has_next())
+        if (!it.has_next() || it.next() != 3 || it.has_next())
+            return false;
+
+        auto centerIt = graph.neighbors(3);
+
+        if (centerIt.next() != 0 || centerIt.next() != 1 ||
+            centerIt.next() != 2 || centerIt.has_next())
             return false;
 
         try
         {
-            it.next();
+            centerIt.next();
             return false;
         }
         catch (const std::out_of_range&)
@@ -48,7 +54,7 @@ bool checkGraph()
 
         try
         {
-            graph.get_vertex_data(8);
+            graph.get_vertex_data(4);
             return false;
         }
         catch (const std::out_of_range&)
@@ -57,7 +63,7 @@ bool checkGraph()
 
         try
         {
-            graph.set_vertex_data(8, 100);
+            graph.set_vertex_data(4, 100);
             return false;
         }
         catch (const std::out_of_range&)
@@ -66,14 +72,14 @@ bool checkGraph()
 
         try
         {
-            graph.neighbors(8);
+            graph.neighbors(4);
             return false;
         }
         catch (const std::out_of_range&)
         {
         }
 
-        std::istringstream input("1 2 3 4 5 6 7 8");
+        std::istringstream input("1 2 3 4");
         graph.read(input);
 
         for (size_t i = 0; i < graph.size(); ++i)
@@ -82,7 +88,7 @@ bool checkGraph()
                 return false;
         }
 
-        std::istringstream invalidInput("1 2 3");
+        std::istringstream invalidInput("1 2");
 
         try
         {
@@ -93,52 +99,39 @@ bool checkGraph()
         {
         }
 
-        Graph<int, int> smallGraph(1, 1);
+        Graph<int, int> smallGraph(1);
 
-        if (smallGraph.size() != 2)
+        if (smallGraph.size() != 1 || smallGraph.neighbors(0).has_next())
             return false;
 
         smallGraph.set_vertex_data(0, 15);
-        smallGraph.set_vertex_data(1, 25);
-
-        auto smallIt = smallGraph.neighbors(0);
-
-        if (!smallIt.has_next() || smallIt.next() != 1)
-            return false;
-
-        if (smallIt.has_next())
-            return false;
 
         try
         {
-            Graph<int, int> invalidGraph(0, 2);
+            Graph<int, int> invalidGraph(0);
             return false;
         }
         catch (const std::invalid_argument&)
         {
         }
 
-        graph.resize(3, 2);
+        graph.resize(3);
 
-        if (graph.size() != 12)
+        if (graph.size() != 9 ||
+            graph.get_vertex_data(0) != 1 ||
+            graph.get_vertex_data(1) != 2 ||
+            graph.get_vertex_data(3) != 3 ||
+            graph.get_vertex_data(6) != 4)
             return false;
 
-        if (graph.get_vertex_data(0) != 1 ||
-            graph.get_vertex_data(7) != 8)
+        graph.resize(1);
+
+        if (graph.size() != 1 || graph.get_vertex_data(0) != 1)
             return false;
 
-        graph.resize(1, 2);
+        graph.resize(2);
 
-        if (graph.size() != 4)
-            return false;
-
-        if (graph.get_vertex_data(0) != 1 ||
-            graph.get_vertex_data(3) != 4)
-            return false;
-
-        graph.resize(2, 2);
-
-        if (graph.size() != 8)
+        if (graph.size() != 4 || graph.get_vertex_data(0) != 1)
             return false;
 
         return true;
@@ -157,7 +150,7 @@ int main()
         return 1;
     }
 
-    Graph<int, int> graph(2, 2);
+    Graph<int, int> graph(2);
 
     for (size_t i = 0; i < graph.size(); ++i)
         graph.set_vertex_data(i, static_cast<int>(i + 1));
@@ -177,6 +170,5 @@ int main()
         std::cout << it.next() << " ";
 
     std::cout << "\nGraph test passed\n";
-
     return 0;
 }
