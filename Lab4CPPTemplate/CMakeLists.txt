@@ -1,0 +1,23 @@
+add_executable(Lab4CPPTemplate main.cc)
+target_link_libraries(Lab4CPPTemplate PRIVATE LibraryCPPTemplate)
+
+function(add_graph_test name expected)
+    add_test(NAME Lab4_${name} COMMAND Lab4CPPTemplate ${CMAKE_CURRENT_SOURCE_DIR}/Tests/${name}.txt)
+    set_tests_properties(Lab4_${name} PROPERTIES PASS_REGULAR_EXPRESSION "^${expected}\r?\n?$" TIMEOUT 5)
+endfunction()
+
+add_graph_test(shortcut "9\r?\nAlpha -> Beta -> Gamma -> Delta")
+add_graph_test(directed "8\r?\nEast -> West -> North")
+add_graph_test(disconnected "6\r?\nLake -> Park -> Port")
+add_graph_test(no_path "IMPOSSIBLE")
+add_graph_test(negative "4\r?\nB -> C")
+add_graph_test(negative_cycle "NEGATIVE CYCLE")
+add_graph_test(large_weights "4000000000\r?\nA -> B -> C")
+add_graph_test(tie "3\r?\nA -> B")
+add_graph_test(single "IMPOSSIBLE")
+add_graph_test(negative_only "-2\r?\nB -> C")
+add_graph_test(zero_cycle "0\r?\nA -> B")
+add_graph_test(empty "IMPOSSIBLE")
+
+add_test(NAME Lab4_invalid COMMAND Lab4CPPTemplate ${CMAKE_CURRENT_SOURCE_DIR}/Tests/invalid.txt)
+set_tests_properties(Lab4_invalid PROPERTIES WILL_FAIL TRUE)

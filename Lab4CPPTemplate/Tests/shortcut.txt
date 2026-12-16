@@ -1,0 +1,7 @@
+4 5
+Alpha Beta Gamma Delta
+Alpha Beta 2
+Beta Gamma 3
+Gamma Delta 4
+Alpha Gamma 10
+Alpha Delta 20

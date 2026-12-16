@@ -1,0 +1,5 @@
+3 3
+North West East
+East West 3
+West North 5
+North East 1
