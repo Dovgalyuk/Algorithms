@@ -8,7 +8,7 @@
 #include "associativeArray.h"
 
 int main() {
-    std::ifstream input("data.txt");
+    std::ifstream input("../LibraryCPPTemplate/Tests/data.txt");
 
     if (!input) {
         std::cout << "File open error \n";
@@ -36,34 +36,43 @@ int main() {
     using Clock = std::chrono::steady_clock;
 
     for (size_t count : counts) {
-        AssociativeArray array;
-        std::map<std::string, std::string> map;
-        std::unordered_map<std::string, std::string> unordered_map;
+        double array_time;
+        double map_time;
+        double unordered_map_time;
 
-        auto start = Clock::now();
-        for (size_t i = 0; i < count; i++) {
-            array.insert(items[i].key, items[i].value);
+        {
+            AssociativeArray array;
+
+            auto start = Clock::now();
+            for (size_t i = 0; i < count; i++) {
+                array.insert(items[i].key, items[i].value);
+            }
+            auto end = Clock::now();
+
+           array_time = std::chrono::duration<double>(end - start).count();
         }
-        auto end = Clock::now();
+        {
+            std::map<std::string, std::string> map;
+            auto start = Clock::now();
+            for (size_t i = 0; i < count; i++) {
+                map.insert({items[i].key, items[i].value});
+            }
+            auto end = Clock::now();
 
-        double array_time = std::chrono::duration<double>(end - start).count();
-
-        start = Clock::now();
-        for (size_t i = 0; i < count; i++) {
-            map.insert({items[i].key, items[i].value});
+            map_time = std::chrono::duration<double>(end - start).count();
         }
-        end = Clock::now();
+        {
+            std::unordered_map<std::string, std::string> unordered_map;
 
-        double map_time = std::chrono::duration<double>(end - start).count();
+            auto start = Clock::now();
+            for (size_t i = 0; i < count; i++) {
+                unordered_map.insert({items[i].key, items[i].value});
+            }
+            auto end = Clock::now();
 
-        start = Clock::now();
-        for (size_t i = 0; i < count; i++) {
-            unordered_map.insert({items[i].key, items[i].value});
+            unordered_map_time = std::chrono::duration<double>(end - start).count();
         }
-        end = Clock::now();
-
-        double unordered_map_time = std::chrono::duration<double>(end - start).count();
-
+        
         std::cout << "\n" << "Elements: " << count << "\n";
         std::cout << "AssociativeArray: " << array_time << " s\n";
         std::cout << "std::map: " << map_time << " s\n";

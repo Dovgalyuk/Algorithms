@@ -59,16 +59,24 @@ private:
         delete child;
     }
 
-    void insert_child(Node* parent, Node* child) {
-        VectorNode& children= parent->children;
-        size_t index = children.size();
+    size_t find_index(const VectorNode& children, char first_char) const{
+        size_t left = 0;
+        size_t right = children.size();
 
-        for (size_t i = 0; i < children.size(); i++) {
-            if (children.get(i)->prefix > child->prefix) {
-                index = i;
-                break;
+        while (left < right) {
+            size_t middle = left + (right - left) / 2;
+            if (children.get(middle)->prefix[0] < first_char) {
+                left = middle + 1;
+            } else {
+                right = middle;
             }
         }
+
+        return left;
+    }
+
+    void insert_child(Node* parent, Node* child, size_t index) {
+        VectorNode& children = parent->children;
 
         size_t size = children.size();
         children.resize(size + 1);
@@ -105,25 +113,36 @@ private:
             return true;
         }
 
-        for (size_t i = 0; i < node->children.size(); i++) {
-            Node* child = node->children.get(i);
-            size_t size = prefix(key, child->prefix);
-            if (size == child->prefix.size()) {
-                bool removed = remove_recursive(child, key.substr(size));
+        size_t index_child = find_index(node->children, key[0]);
+        Node* child = nullptr;
 
-                if (!removed) {
-                    return false;
-                }
-
-                if (!child->hasValue) {
-                    if (child->children.size() == 0){
-                        remove_child(node, i);
-                    } else if (child->children.size() == 1){
-                        join(child);
-                    }
-                }
-                return removed;
+        if (index_child < node->children.size()) {
+            Node* candidate = node->children.get(index_child);
+            if (candidate->prefix[0] == key[0]) {
+                child = candidate;
             }
+        }
+
+        if (child == nullptr) {
+            return false;
+        }
+
+        size_t size = prefix(key, child->prefix);
+        if (size == child->prefix.size()) {
+            bool removed = remove_recursive(child, key.substr(size));
+
+            if (!removed) {
+                return false;
+            }
+
+            if (!child->hasValue) {
+                if (child->children.size() == 0){
+                    remove_child(node, index_child);
+                } else if (child->children.size() == 1){
+                    join(child);
+                }
+            }
+            return removed;
         }
 
         return false;
@@ -156,19 +175,16 @@ public:
         std::string k = key;
         
         while (!k.empty()) {
+            size_t index_child = find_index(current->children, k[0]);
             Node* child = nullptr;
             size_t len = 0;
 
-            for (size_t i = 0; i < current->children.size(); i++) {
-                child = current->children.get(i);
-
-                len = prefix(child->prefix, k);
-
-                if (len > 0) {
-                    break;
+            if (index_child < current->children.size()) {
+                Node* candidate = current->children.get(index_child);
+                if (candidate->prefix[0] == k[0]) {
+                    child = candidate;
+                    len = prefix(child->prefix, k);
                 }
-
-                child = nullptr;
             }
 
             if (child == nullptr) {
@@ -177,7 +193,7 @@ public:
                 child->value = value;
                 child->hasValue = true;
 
-                insert_child(current, child);
+                insert_child(current, child, index_child);
 
                 return;
             }
@@ -198,13 +214,13 @@ public:
         std::string k = key;
 
         while (!k.empty()) {
+            size_t index_child = find_index(current->children, k[0]);
             Node* child = nullptr;
 
-            for (size_t i = 0; i < current->children.size(); i++) {
-                Node* node = current->children.get(i);
-                if (prefix(k, node->prefix) == node->prefix.size()) {
-                    child = node;
-                    break;
+            if (index_child < current->children.size()) {
+                Node* candidate = current->children.get(index_child);
+                if (prefix(k, candidate->prefix) == candidate->prefix.size()) {
+                    child = candidate;
                 }
             }
 

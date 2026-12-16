@@ -18,3 +18,4 @@ else()
 endif()
 
 add_subdirectory(LibraryCPPTemplate)
+add_subdirectory(ComparisonLab5)
