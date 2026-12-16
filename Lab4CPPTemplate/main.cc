@@ -3,22 +3,28 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <istream>
 #include <optional>
 #include <string>
 
 #include "graph.h"
-#include "vector.h"
 
 using namespace std;
 
-using NamedGraph = Graph<int, string>;
-
 struct Route {
-    optional<int64_t> distance;
+    int64_t length = 0;
     size_t next = 0;
 };
 
-using Routes = Vector<Vector<Route>>;
+istream& operator>>(istream& input, Route& route) {
+    int weight = 0;
+    if (input >> weight) {
+        route.length = weight;
+    }
+    return input;
+}
+
+using NamedGraph = Graph<Route, string>;
 
 struct Path {
     size_t from = 0;
@@ -26,43 +32,33 @@ struct Path {
     int64_t length = 0;
 };
 
-Routes InitialRoutes(const NamedGraph& graph) {
-    Routes routes(graph.size());
+void InitRoutes(NamedGraph& graph) {
     for (size_t from = 0; from < graph.size(); ++from) {
-        Vector<Route>& row = routes.get(from);
-        row.resize(graph.size());
-        row.set(from, {0, from});
+        if (!graph.HasEdge(from, from) || graph.edge_label(from, from).length > 0) {
+            graph.AddEdge(from, from, {0, from});
+        }
         for (const size_t to : graph.neighbors(from)) {
-            const int weight = graph.edge_label(from, to);
-            if (from != to || weight < 0) {
-                row.set(to, {weight, to});
-            }
+            const int64_t weight = graph.edge_label(from, to).length;
+            graph.set_edge_label(from, to, {weight, to});
         }
     }
-    return routes;
 }
 
-bool Floyd(Routes& routes) {
-    for (size_t via = 0; via < routes.size(); ++via) {
-        const Vector<Route>& suffixes = routes.get(via);
-        if (suffixes.get(via).distance.value() < 0) {
+bool Floyd(NamedGraph& graph) {
+    InitRoutes(graph);
+    for (size_t via = 0; via < graph.size(); ++via) {
+        if (graph.edge_label(via, via).length < 0) {
             return false;
         }
-        for (size_t from = 0; from < routes.size(); ++from) {
-            Vector<Route>& row = routes.get(from);
-            const Route& prefix = row.get(via);
-            if (!prefix.distance) {
+        for (size_t from = 0; from < graph.size(); ++from) {
+            if (from == via || !graph.HasEdge(from, via)) {
                 continue;
             }
-            for (size_t to = 0; to < routes.size(); ++to) {
-                const Route& suffix = suffixes.get(to);
-                if (!suffix.distance) {
-                    continue;
-                }
-                const int64_t length = *prefix.distance + *suffix.distance;
-                Route& current = row.get(to);
-                if (!current.distance || length < *current.distance) {
-                    current = {length, prefix.next};
+            const Route& prefix = graph.edge_label(from, via);
+            for (const size_t to : graph.neighbors(via)) {
+                const int64_t length = prefix.length + graph.edge_label(via, to).length;
+                if (!graph.HasEdge(from, to) || length < graph.edge_label(from, to).length) {
+                    graph.AddEdge(from, to, {length, prefix.next});
                 }
             }
         }
@@ -70,25 +66,25 @@ bool Floyd(Routes& routes) {
     return true;
 }
 
-optional<Path> LongestShortestPath(const Routes& routes) {
+optional<Path> LongestShortestPath(const NamedGraph& graph) {
     optional<Path> best;
-    for (size_t from = 0; from < routes.size(); ++from) {
-        for (size_t to = 0; to < routes.size(); ++to) {
-            const auto& length = routes.get(from).get(to).distance;
-            if (from != to && length && (!best || *length > best->length)) {
-                best = Path{from, to, *length};
+    for (size_t from = 0; from < graph.size(); ++from) {
+        for (const size_t to : graph.neighbors(from)) {
+            const int64_t length = graph.edge_label(from, to).length;
+            if (from != to && (!best || length > best->length)) {
+                best = Path{from, to, length};
             }
         }
     }
     return best;
 }
 
-void PrintPath(const NamedGraph& graph, const Routes& routes, const Path& path) {
+void PrintPath(const NamedGraph& graph, const Path& path) {
     cout << path.length << '\n';
     size_t vertex = path.from;
     cout << graph.vertex_label(vertex);
     while (vertex != path.to) {
-        vertex = routes.get(vertex).get(path.to).next;
+        vertex = graph.edge_label(vertex, path.to).next;
         cout << " -> " << graph.vertex_label(vertex);
     }
     cout << '\n';
@@ -112,15 +108,14 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    Routes routes = InitialRoutes(graph);
-    if (!Floyd(routes)) {
+    if (!Floyd(graph)) {
         cout << "NEGATIVE CYCLE\n";
         return EXIT_SUCCESS;
     }
 
-    const auto& best = LongestShortestPath(routes);
+    const auto& best = LongestShortestPath(graph);
     if (best) {
-        PrintPath(graph, routes, *best);
+        PrintPath(graph, *best);
     } else {
         cout << "IMPOSSIBLE\n";
     }
