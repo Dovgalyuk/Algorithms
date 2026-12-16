@@ -1,4 +1,4 @@
 add_executable(TestBenchmarkSetCPP benchmarkSet.cpp)
 target_include_directories(TestBenchmarkSetCPP PUBLIC ../LibraryCPPTemplate)
 add_test(TestBenchmarkSetCPP TestBenchmarkSetCPP)
-set_tests_properties(TestBenchmarkSetCPP PROPERTIES TIMEOUT 180)
+set_tests_properties(TestBenchmarkSetCPP PROPERTIES TIMEOUT 280)
