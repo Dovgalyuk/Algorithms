@@ -1,9 +1,9 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include "../LibraryCPPTemplate/graph.h"
-#include "../LibraryCPPTemplate/GraphIterator.h"
-#include "../LibraryCPPTemplate/FloydAlgoritm.h"
+#include "../graph.h"
+#include "../GraphIterator.h"
+#include "../FloydAlgoritm.h"
 
 using namespace std;
 
