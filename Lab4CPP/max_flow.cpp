@@ -9,7 +9,8 @@
 
 using namespace std;
 
-int ford_fulkerson(vector<vector<int>> &residual,
+typedef vector<vector<int>> Matrix;
+int ford_fulkerson(Matrix &residual,
                    size_t source,
                    size_t sink)
 {
@@ -148,7 +149,7 @@ int main(int argc, char *argv[])
 
     if (source == sink)
         throw invalid_argument("source and sink must be different");
-    vector<vector<int>> residual(
+    Matrix residual(
         vertex_count,
         vector<int>(vertex_count, 0));
 
@@ -166,19 +167,5 @@ int main(int argc, char *argv[])
     int result = ford_fulkerson(residual, source, sink);
 
     cout << result << "\n";
-
-    for (size_t i = 0; i < vertex_count; i++)
-    {
-        Graph<int, int>::NeighborIterator iterator =
-            graph.neighbors(i);
-
-        while (iterator.has_next())
-        {
-            size_t j = iterator.next();
-
-            cout << names[i] << " -> " << names[j]
-                 << ": " << graph.get_edge_mark(i, j) << "\n";
-        }
-    }
     return 0;
 }
