@@ -30,3 +30,31 @@ floyd_test(FloydDuplicateName "2 0 A A" "" 1)
 floyd_test(FloydUnknownVertex "2 1 A B A C 3" "" 1)
 floyd_test(FloydIncomplete "2 1 A B A B" "" 1)
 floyd_test(FloydNegativeSize "-1 0" "" 1)
+floyd_test(FloydFiveVertices "5 5 A B C D E A B 1 B C 1 C D 1 D E 1 A E 9"
+[=[
+A -> A: 0 | A
+A -> B: 1 | A B
+A -> C: 2 | A B C
+A -> D: 3 | A B C D
+A -> E: 4 | A B C D E
+B -> A: NO PATH
+B -> B: 0 | B
+B -> C: 1 | B C
+B -> D: 2 | B C D
+B -> E: 3 | B C D E
+C -> A: NO PATH
+C -> B: NO PATH
+C -> C: 0 | C
+C -> D: 1 | C D
+C -> E: 2 | C D E
+D -> A: NO PATH
+D -> B: NO PATH
+D -> C: NO PATH
+D -> D: 0 | D
+D -> E: 1 | D E
+E -> A: NO PATH
+E -> B: NO PATH
+E -> C: NO PATH
+E -> D: NO PATH
+E -> E: 0 | E
+]=] 0)

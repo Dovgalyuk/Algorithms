@@ -22,6 +22,23 @@ template <typename VertexLabel, typename EdgeLabel> class Graph
     {
         if (vertex >= size()) throw std::out_of_range("Graph vertex");
     }
+    void resizeStorage(size_t count, const VertexLabel *newLabel)
+    {
+        Vector<VertexLabel> labels;
+        Matrix edges;
+        labels.resize(count);
+        edges.resize(count);
+        for (size_t i = 0; i < count; i++)
+        {
+            edges[i].resize(count);
+            if (i < size()) labels[i] = labels_[i];
+            for (size_t j = 0; j < count && i < size() && j < size(); j++)
+                edges[i][j] = edges_[i][j];
+        }
+        if (newLabel) labels[count - 1] = *newLabel;
+        labels_.swap(labels);
+        edges_.swap(edges);
+    }
 public:
     explicit Graph(size_t count = 0) { resize(count); }
     Graph(const Graph &a) = default;
@@ -38,29 +55,11 @@ public:
     }
     // Keeps the first min(old,new) vertices and their edges.
     // Resizing or deleting vertices invalidates neighbor iterators.
-    void resize(size_t count)
-    {
-        Vector<VertexLabel> labels;
-        Matrix edges;
-        labels.resize(count);
-        edges.resize(count);
-        for (size_t i = 0; i < count; i++)
-        {
-            edges[i].resize(count);
-            if (i < size()) labels[i] = labels_[i];
-            for (size_t j = 0; j < count && i < size() && j < size(); j++)
-                edges[i][j] = edges_[i][j];
-        }
-        labels_.swap(labels);
-        edges_.swap(edges);
-    }
+    void resize(size_t count) { resizeStorage(count, nullptr); }
     size_t addVertex(const VertexLabel &label)
     {
-        Graph copy(*this);
         size_t index = size();
-        copy.resize(index + 1);
-        copy.labels_[index] = label;
-        swap(copy);
+        resizeStorage(index + 1, &label);
         return index;
     }
     // Removes incident edges; indices after vertex decrease by one.

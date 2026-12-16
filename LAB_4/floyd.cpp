@@ -4,51 +4,51 @@
 #include <limits>
 #include <string>
 
-typedef Graph<std::string, int> NamedGraph;
-typedef Vector<long long> DistanceRow;
-typedef Vector<DistanceRow> DistanceMatrix;
-typedef Vector<int> PathRow;
-typedef Vector<PathRow> PathMatrix;
-const long long INF = std::numeric_limits<long long>::max() / 4;
-
-void floyd(const NamedGraph &graph, DistanceMatrix &distance, PathMatrix &next)
+struct Path
 {
-    size_t n = graph.size();
-    distance.resize(n);
-    next.resize(n);
+    long long distance;
+    size_t next;
+};
+
+std::istream &operator>>(std::istream &input, Path &path)
+{
+    int weight;
+    if (input >> weight) path = Path{weight, 0};
+    return input;
+}
+
+typedef Graph<std::string, Path> NamedGraph;
+
+void floyd(NamedGraph &graph)
+{
+    const size_t n = graph.size();
     for (size_t i = 0; i < n; i++)
     {
-        distance[i].resize(n);
-        next[i].resize(n);
         for (size_t j = 0; j < n; j++)
-        {
-            distance[i][j] = i == j ? 0 : INF;
-            next[i][j] = -1;
-            if (graph.hasEdge(i, j) && graph.getEdgeLabel(i, j) < distance[i][j])
-            {
-                distance[i][j] = graph.getEdgeLabel(i, j);
-                next[i][j] = static_cast<int>(j);
-            }
-        }
+            if (graph.hasEdge(i, j))
+                graph.setEdgeLabel(i, j, Path{graph.getEdgeLabel(i, j).distance, j});
+        if (!graph.hasEdge(i, i) || graph.getEdgeLabel(i, i).distance > 0)
+            graph.addEdge(i, i, Path{0, i});
     }
     for (size_t k = 0; k < n; k++)
         for (size_t i = 0; i < n; i++)
+        {
+            if (!graph.hasEdge(i, k)) continue;
             for (size_t j = 0; j < n; j++)
             {
-                if (distance[i][k] == INF || distance[k][j] == INF) continue;
-                long long candidate = distance[i][k] + distance[k][j];
-                // Bound values during negative-cycle propagation to avoid overflow.
-                if (candidate < -INF) candidate = -INF;
-                if (candidate < distance[i][j])
-                {
-                    distance[i][j] = candidate;
-                    next[i][j] = next[i][k];
-                }
+                if (!graph.hasEdge(k, j)) continue;
+                const Path &first = graph.getEdgeLabel(i, k);
+                long long second = graph.getEdgeLabel(k, j).distance;
+                const long long minimum = std::numeric_limits<long long>::min();
+                long long candidate = second < 0 && first.distance < minimum - second
+                                    ? minimum : first.distance + second;
+                if (!graph.hasEdge(i, j) || candidate < graph.getEdgeLabel(i, j).distance)
+                    graph.addEdge(i, j, Path{candidate, first.next});
             }
+        }
 }
 
-void writePaths(std::ostream &output, const NamedGraph &graph,
-                const DistanceMatrix &distance, const PathMatrix &next)
+void writePaths(std::ostream &output, const NamedGraph &graph)
 {
     for (size_t i = 0; i < graph.size(); i++)
         for (size_t j = 0; j < graph.size(); j++)
@@ -56,18 +56,18 @@ void writePaths(std::ostream &output, const NamedGraph &graph,
             output << graph.getVertexLabel(i) << " -> " << graph.getVertexLabel(j) << ": ";
             bool negative = false;
             for (size_t k = 0; k < graph.size(); k++)
-                if (distance[k][k] < 0 && distance[i][k] != INF && distance[k][j] != INF)
+                if (graph.getEdgeLabel(k, k).distance < 0 && graph.hasEdge(i, k) && graph.hasEdge(k, j))
                     negative = true;
             if (negative) { output << "NEGATIVE CYCLE\n"; continue; }
-            if (distance[i][j] == INF) { output << "NO PATH\n"; continue; }
-            output << distance[i][j] << " | " << graph.getVertexLabel(i);
+            if (!graph.hasEdge(i, j)) { output << "NO PATH\n"; continue; }
+            output << graph.getEdgeLabel(i, j).distance << " | " << graph.getVertexLabel(i);
             size_t current = i;
             size_t steps = 0;
             while (current != j)
             {
-                if (steps++ >= graph.size() || next[current][j] < 0)
+                if (steps++ >= graph.size())
                     throw std::runtime_error("Invalid path reconstruction");
-                current = static_cast<size_t>(next[current][j]);
+                current = graph.getEdgeLabel(current, j).next;
                 output << ' ' << graph.getVertexLabel(current);
             }
             output << '\n';
@@ -88,12 +88,10 @@ int main(int argc, char *argv[])
         if (!input.eof()) throw std::runtime_error("Extra input data");
         if (graph.size() > static_cast<size_t>(std::numeric_limits<int>::max()))
             throw std::runtime_error("Too many vertices");
-        DistanceMatrix distance;
-        PathMatrix next;
-        floyd(graph, distance, next);
+        floyd(graph);
         std::ofstream output(outputName);
         if (!output) throw std::runtime_error("Cannot open output file");
-        writePaths(output, graph, distance, next);
+        writePaths(output, graph);
         output.close();
         if (!output) throw std::runtime_error("Cannot write output file");
     }
