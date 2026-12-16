@@ -1,0 +1,5 @@
+2 1
+s source
+t sink
+s t -1
+s t

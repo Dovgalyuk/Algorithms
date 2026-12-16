@@ -1,0 +1,10 @@
+4 4
+s source
+a first
+b second
+t sink
+s a 5
+a t 3
+s b 2
+b t 2
+s t

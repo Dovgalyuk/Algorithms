@@ -1,0 +1,6 @@
+3 1
+s source
+x isolated
+t sink
+s x 7
+s t
