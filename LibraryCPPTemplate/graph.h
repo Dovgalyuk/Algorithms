@@ -2,7 +2,6 @@
 #define GRAPH_TEMPLATE_H
 
 #include <cstddef>
-#include <map>
 #include <stdexcept>
 #include <istream>
 #include <utility>
@@ -14,8 +13,6 @@ class Graph
     struct Cell
     {
         VertexData data{};
-        size_t neighbors[3]{};
-        size_t neighborCount = 0;
     };
 
     struct Triangle
@@ -42,111 +39,103 @@ class Graph
         return upCount + row * (side - 1) - row * (row - 1) / 2 + column;
     }
 
-    void add_neighbor(size_t first, size_t second)
+    Triangle triangle(size_t index) const
     {
-        Cell firstCell = cells.get(first);
-        Cell secondCell = cells.get(second);
+        size_t upCount = side * (side + 1) / 2;
+        size_t row = 0;
+        size_t column = 0;
 
-        firstCell.neighbors[firstCell.neighborCount++] = second;
-        secondCell.neighbors[secondCell.neighborCount++] = first;
+        if (index < upCount)
+        {
+            while (index >= up_index(row, 0) + side - row)
+                ++row;
 
-        cells.set(first, firstCell);
-        cells.set(second, secondCell);
+            column = index - up_index(row, 0);
+
+            return Triangle{ {
+                point_index(row, column),
+                point_index(row + 1, column),
+                point_index(row, column + 1)
+            } };
+        }
+
+        index -= upCount;
+
+        while (index >= row * (side - 1) - row * (row - 1) / 2 + side - row - 1)
+            ++row;
+
+        column = index - (row * (side - 1) - row * (row - 1) / 2);
+
+        return Triangle{ {
+            point_index(row + 1, column),
+            point_index(row, column + 1),
+            point_index(row + 1, column + 1)
+        } };
+    }
+
+    bool are_neighbors(size_t first, size_t second) const
+    {
+        Triangle firstTriangle = triangle(first);
+        Triangle secondTriangle = triangle(second);
+        size_t common = 0;
+
+        for (size_t i = 0; i < 3; ++i)
+        {
+            for (size_t j = 0; j < 3; ++j)
+            {
+                if (firstTriangle.vertices[i] == secondTriangle.vertices[j])
+                {
+                    ++common;
+                    break;
+                }
+            }
+        }
+
+        return common == 2;
     }
 
     void build()
     {
         cells.resize(side * side);
-        Vector<Triangle> triangles;
-        triangles.resize(side * side);
-
-        for (size_t row = 0; row < side; ++row)
-        {
-            for (size_t column = 0; column < side - row; ++column)
-            {
-                Triangle triangle{ {
-                    point_index(row, column),
-                    point_index(row + 1, column),
-                    point_index(row, column + 1)
-                } };
-                triangles.set(up_index(row, column), triangle);
-            }
-        }
-
-        for (size_t row = 0; row + 1 < side; ++row)
-        {
-            for (size_t column = 0; column + 1 < side - row; ++column)
-            {
-                Triangle triangle{ {
-                    point_index(row + 1, column),
-                    point_index(row, column + 1),
-                    point_index(row + 1, column + 1)
-                } };
-                triangles.set(down_index(row, column), triangle);
-            }
-        }
-
-        std::map<std::pair<size_t, size_t>, size_t> edges;
-
-        for (size_t i = 0; i < triangles.size(); ++i)
-        {
-            Triangle triangle = triangles.get(i);
-
-            for (size_t edge = 0; edge < 3; ++edge)
-            {
-                size_t first = triangle.vertices[edge];
-                size_t second = triangle.vertices[(edge + 1) % 3];
-
-                if (first > second)
-                {
-                    size_t temp = first;
-                    first = second;
-                    second = temp;
-                }
-
-                std::pair<size_t, size_t> key(first, second);
-                auto found = edges.find(key);
-
-                if (found == edges.end())
-                    edges[key] = i;
-                else
-                    add_neighbor(i, found->second);
-            }
-        }
     }
 
 public:
     class Iterator
     {
-        size_t neighbors[3];
-        size_t current;
-        size_t neighborCount;
+        const Graph* graph;
+        size_t currentVertex;
+        size_t candidate;
 
     public:
         Iterator(const Graph* graph, size_t vertex)
-            : current(0), neighborCount(0)
+            : graph(graph), currentVertex(vertex), candidate(0)
         {
             if (vertex >= graph->size())
                 throw std::out_of_range("Vertex index out of range");
-
-            Cell cell = graph->cells.get(vertex);
-            neighborCount = cell.neighborCount;
-
-            for (size_t i = 0; i < neighborCount; ++i)
-                neighbors[i] = cell.neighbors[i];
         }
 
         bool has_next() const
         {
-            return current < neighborCount;
+            for (size_t i = candidate; i < graph->size(); ++i)
+            {
+                if (i != currentVertex && graph->are_neighbors(currentVertex, i))
+                    return true;
+            }
+
+            return false;
         }
 
         size_t next()
         {
-            if (!has_next())
-                throw std::out_of_range("No more neighbors");
+            while (candidate < graph->size())
+            {
+                size_t current = candidate++;
 
-            return neighbors[current++];
+                if (current != currentVertex && graph->are_neighbors(currentVertex, current))
+                    return current;
+            }
+
+            throw std::out_of_range("No more neighbors");
         }
     };
 
