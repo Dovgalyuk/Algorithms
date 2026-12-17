@@ -1,82 +1,122 @@
 #ifndef LIST_TEMPLATE_H
 #define LIST_TEMPLATE_H
 
+#include <utility>
+
 template <typename Data> class List
 {
 public:
     class Item
     {
+        friend class List;
+
     public:
-        Item *next() { return nullptr; }
-        Item *prev() { return nullptr; }
-        Data data() const { return Data(); }
+        Item *next() { return next_item; }
+        const Item *next() const { return next_item; }
+        Item *prev() { return previous; }
+        Data &data() { return value; }
+        const Data &data() const { return value; }
+
     private:
-        // internal data here
+        Item(const Data &data, Item *before, Item *after)
+            : value(data), previous(before), next_item(after)
+        {
+        }
+
+        Data value;
+        Item *previous;
+        Item *next_item;
     };
 
-    // Creates new list
-    List()
+    List() = default;
+
+    List(const List &other)
     {
+        List copy;
+        for (auto item = other.first(); item; item = item->next())
+            copy.insert_after(copy.last(), item->data());
+        swap(copy);
     }
 
-    // copy constructor
-    List(const List &a)
+    List(List &&other) noexcept
     {
+        swap(other);
     }
 
-    // assignment operator
-    List &operator=(const List &a)
+    List &operator=(List other)
     {
+        swap(other);
         return *this;
     }
 
-    // Destroys the list and frees the memory
     ~List()
     {
+        while (head)
+            erase_first();
     }
 
-    // Retrieves the first item from the list
-    Item *first()
+    Item *first() { return head; }
+    const Item *first() const { return head; }
+    Item *last() { return tail; }
+
+    Item *insert(const Data &data)
     {
-        return nullptr;
+        return insert_after(nullptr, data);
     }
 
-    // Retrieves the last item of the list
-    Item *last()
+    Item *insert_after(Item *item, const Data &data)
     {
-        return nullptr;
+        Item *after = item ? item->next_item : head;
+        Item *added = new Item(data, item, after);
+
+        if (item)
+            item->next_item = added;
+        else
+            head = added;
+
+        if (after)
+            after->previous = added;
+        else
+            tail = added;
+
+        return added;
     }
 
-    // Inserts new list item into the beginning
-    Item *insert(Data data)
-    {
-        return nullptr;
-    }
-
-    // Inserts new list item after the specified item
-    // Inserts first element if item is null
-    Item *insert_after(Item *item, Data data)
-    {
-        return nullptr;
-    }
-
-    // Deletes the first list item.
-    // Returns pointer to the item next to the deleted one.
     Item *erase_first()
     {
-        return nullptr;
+        return erase_next(nullptr);
     }
 
-    // Deletes the list item following the specified one.
-    // Deletes the first element when item is null.
-    // Returns pointer to the item next to the deleted one.
-    // Should be O(1)
     Item *erase_next(Item *item)
     {
-        return nullptr;
+        Item *removed = item ? item->next_item : head;
+        if (!removed)
+            return nullptr;
+
+        Item *after = removed->next_item;
+        if (item)
+            item->next_item = after;
+        else
+            head = after;
+
+        if (after)
+            after->previous = item;
+        else
+            tail = item;
+
+        delete removed;
+        return after;
     }
+
 private:
-    // private data should be here
+    Item *head = nullptr;
+    Item *tail = nullptr;
+
+    void swap(List &other) noexcept
+    {
+        std::swap(head, other.head);
+        std::swap(tail, other.tail);
+    }
 };
 
 #endif

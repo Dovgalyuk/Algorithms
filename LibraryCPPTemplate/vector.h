@@ -2,56 +2,73 @@
 #define VECTOR_TEMPLATE_H
 
 #include <cstddef>
+#include <memory>
+#include <utility>
 
 template <typename Data> class Vector
 {
 public:
-    // Creates vector
-    Vector()
+    Vector() = default;
+
+    Vector(const Vector &other)
     {
+        resize(other.size());
+        for (size_t i = 0; i < count; ++i)
+            elements[i] = other[i];
     }
 
-    // copy constructor
-    Vector(const Vector &a)
+    Vector(Vector &&other) noexcept
     {
+        swap(other);
     }
 
-    // assignment operator
-    Vector &operator=(const Vector &a)
+    Vector &operator=(Vector other)
     {
+        swap(other);
         return *this;
     }
 
-    // Deletes vector structure and internal data
-    ~Vector()
-    {
-    }
+    Data get(size_t index) const { return elements[index]; }
+    void set(size_t index, Data value) { elements[index] = std::move(value); }
+    size_t size() const { return count; }
 
-    // Retrieves vector element with the specified index
-    Data get(size_t index) const
-    {
-        return Data();
-    }
+    // Access a stored list or matrix row without copying it.
+    Data &operator[](size_t index) { return elements[index]; }
+    const Data &operator[](size_t index) const { return elements[index]; }
 
-    // Sets vector element with the specified index
-    void set(size_t index, Data value)
-    {
-    }
-
-    // Retrieves current vector size
-    size_t size() const
-    {
-        return 0;
-    }
-
-    // Changes the vector size (may increase or decrease)
-    // Should be O(1) on average
     void resize(size_t size)
     {
+        if (size > capacity)
+        {
+            size_t new_capacity = capacity * 2;
+            if (new_capacity < size)
+                new_capacity = size;
+
+            std::unique_ptr<Data[]> data(new Data[new_capacity]());
+            for (size_t i = 0; i < count; ++i)
+                data[i] = std::move(elements[i]);
+
+            elements = std::move(data);
+            capacity = new_capacity;
+        }
+
+        // Release removed lists, strings or rows even when capacity stays the same.
+        for (size_t i = size; i < count; ++i)
+            elements[i] = Data();
+        count = size;
     }
 
 private:
-    // private data should be here
+    std::unique_ptr<Data[]> elements;
+    size_t count = 0;
+    size_t capacity = 0;
+
+    void swap(Vector &other) noexcept
+    {
+        elements.swap(other.elements);
+        std::swap(count, other.count);
+        std::swap(capacity, other.capacity);
+    }
 };
 
 #endif

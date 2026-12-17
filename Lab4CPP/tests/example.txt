@@ -1,0 +1,8 @@
+4 6
+A B C D
+A B 3
+B C 4
+C D 2
+A C 12
+B D 13
+A D 20

@@ -1,0 +1,7 @@
+6 5
+End Left Right Start Port Island
+Start Left 3
+Start Right 1
+Left End 4
+Right End 5
+Port Island 5

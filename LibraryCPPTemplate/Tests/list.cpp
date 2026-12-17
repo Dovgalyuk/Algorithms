@@ -17,7 +17,8 @@ int main()
     list->insert(2);
     list->insert(3);
 
-    *list = *list;
+    const MyList &same = *list;
+    *list = same;
 
     if (list->first()->data() != 3)
     {
