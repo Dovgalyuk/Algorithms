@@ -11,7 +11,7 @@ class FordFulkerson
 public:
     explicit FordFulkerson(const Graph<long long, std::string> &graph);
 
-    long long find_max_flow(const std::string &source, const std::string &sink);
+    long long find_max_flow(size_t source_index, size_t sink_index);
 
 private:
     Graph<long long, std::string> graph_;

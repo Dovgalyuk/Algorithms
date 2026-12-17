@@ -34,11 +34,11 @@ public:
         {
         }
 
-        std::string operator*() const
+        size_t operator*() const
         {
             if (graph_ == nullptr || current_ >= graph_->size())
                 throw std::out_of_range("Neighbor iterator is out of range");
-            return graph_->vertex_names_.get(current_);
+            return current_;
         }
 
         NeighborIterator &operator++()
@@ -68,9 +68,7 @@ public:
 
         size_t get_neighbor_index() const
         {
-            if (graph_ == nullptr || current_ >= graph_->size())
-                throw std::out_of_range("Neighbor iterator is out of range");
-            return current_;
+            return operator*();
         }
 
     private:
@@ -82,7 +80,7 @@ public:
         NeighborIterator(const Graph *graph, size_t source, size_t current)
             : graph_(graph), source_(source), current_(current), row_()
         {
-            if (graph_ != nullptr && source_ < graph_->size())
+            if (graph_ != nullptr)
                 row_ = graph_->adjacency_.get(source_);
             seek_next();
         }
@@ -185,9 +183,9 @@ public:
         adjacency_ = std::move(new_adjacency);
     }
 
-    void remove_vertex(const std::string &name)
+    void remove_vertex(size_t index)
     {
-        const size_t removed_index = get_vertex_index(name);
+        vertex_names_.get(index);
         const size_t old_size = size();
         const size_t new_size = old_size - 1;
 
@@ -201,7 +199,7 @@ public:
         size_t new_i = 0;
         for (size_t old_i = 0; old_i < old_size; ++old_i)
         {
-            if (old_i == removed_index)
+            if (old_i == index)
                 continue;
 
             new_names.set(new_i, vertex_names_.get(old_i));
@@ -214,7 +212,7 @@ public:
             size_t new_j = 0;
             for (size_t old_j = 0; old_j < old_size; ++old_j)
             {
-                if (old_j == removed_index)
+                if (old_j == index)
                     continue;
                 new_row.set(new_j, old_row.get(old_j));
                 ++new_j;
@@ -232,7 +230,7 @@ public:
     void resize(size_t vertex_count)
     {
         while (size() > vertex_count)
-            remove_vertex(vertex_names_.get(size() - 1));
+            remove_vertex(size() - 1);
 
         while (size() < vertex_count)
         {
@@ -259,17 +257,13 @@ public:
         *this = std::move(new_graph);
     }
 
-    void add_edge(const std::string &from, const std::string &to, EdgeMark mark)
+    void add_edge(size_t from_index, size_t to_index, EdgeMark mark)
     {
-        const size_t from_index = get_vertex_index(from);
-        const size_t to_index = get_vertex_index(to);
         set_edge(from_index, to_index, std::move(mark));
     }
 
-    void remove_edge(const std::string &from, const std::string &to)
+    void remove_edge(size_t from_index, size_t to_index)
     {
-        const size_t from_index = get_vertex_index(from);
-        const size_t to_index = get_vertex_index(to);
         Vector<Edge> row = adjacency_.get(from_index);
         Edge edge = row.get(to_index);
         edge.exists = false;
@@ -277,28 +271,16 @@ public:
         adjacency_.set(from_index, std::move(row));
     }
 
-    bool has_edge(const std::string &from, const std::string &to) const
-    {
-        return has_edge(get_vertex_index(from), get_vertex_index(to));
-    }
-
     bool has_edge(size_t from_index, size_t to_index) const
     {
         return adjacency_.get(from_index).get(to_index).exists;
     }
 
-    void set_edge_mark(const std::string &from, const std::string &to, EdgeMark mark)
+    void set_edge_mark(size_t from_index, size_t to_index, EdgeMark mark)
     {
-        const size_t from_index = get_vertex_index(from);
-        const size_t to_index = get_vertex_index(to);
         if (!has_edge(from_index, to_index))
             throw std::out_of_range("Edge does not exist");
         set_edge(from_index, to_index, std::move(mark));
-    }
-
-    EdgeMark get_edge_mark(const std::string &from, const std::string &to) const
-    {
-        return get_edge_mark(get_vertex_index(from), get_vertex_index(to));
     }
 
     EdgeMark get_edge_mark(size_t from_index, size_t to_index) const
@@ -309,14 +291,14 @@ public:
         return edge.mark;
     }
 
-    void set_vertex_mark(const std::string &name, VertexMark mark)
+    void set_vertex_mark(size_t index, VertexMark mark)
     {
-        vertex_marks_.set(get_vertex_index(name), std::move(mark));
+        vertex_marks_.set(index, std::move(mark));
     }
 
-    VertexMark get_vertex_mark(const std::string &name) const
+    VertexMark get_vertex_mark(size_t index) const
     {
-        return vertex_marks_.get(get_vertex_index(name));
+        return vertex_marks_.get(index);
     }
 
     Vector<VertexMark> get_vertex_marks() const
@@ -324,14 +306,16 @@ public:
         return vertex_marks_;
     }
 
-    NeighborIterator begin_neighbors(const std::string &vertex) const
+    NeighborIterator begin_neighbors(size_t vertex_index) const
     {
-        return NeighborIterator(this, get_vertex_index(vertex), 0);
+        vertex_names_.get(vertex_index);
+        return NeighborIterator(this, vertex_index, 0);
     }
 
-    NeighborIterator end_neighbors(const std::string &vertex) const
+    NeighborIterator end_neighbors(size_t vertex_index) const
     {
-        return NeighborIterator(this, get_vertex_index(vertex), size());
+        vertex_names_.get(vertex_index);
+        return NeighborIterator(this, vertex_index, size());
     }
 
     void read(std::istream &input)
@@ -358,7 +342,10 @@ public:
             EdgeMark mark{};
             if (!(input >> from >> to >> mark))
                 throw std::runtime_error("Invalid edge data");
-            new_graph.add_edge(from, to, std::move(mark));
+
+            const size_t from_index = new_graph.get_vertex_index(from);
+            const size_t to_index = new_graph.get_vertex_index(to);
+            new_graph.add_edge(from_index, to_index, std::move(mark));
         }
 
         *this = std::move(new_graph);

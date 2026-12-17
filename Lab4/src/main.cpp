@@ -30,8 +30,12 @@ int main(int argc, char **argv)
         if (!(input >> source >> sink))
             throw std::runtime_error("Source and sink names are missing");
 
+        const size_t source_index = graph.get_vertex_index(source);
+        const size_t sink_index = graph.get_vertex_index(sink);
+
         FordFulkerson algorithm(graph);
-        std::cout << "Maximum flow: " << algorithm.find_max_flow(source, sink) << '\n';
+        std::cout << "Maximum flow: "
+                  << algorithm.find_max_flow(source_index, sink_index) << '\n';
     }
     catch (const std::exception &error)
     {

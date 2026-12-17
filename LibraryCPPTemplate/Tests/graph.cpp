@@ -20,7 +20,8 @@ void test_constructors_and_resize()
 
     graph.add_vertex("custom", "custom mark");
     require(graph.size() == 4, "Vertex was not added");
-    require(graph.get_vertex_mark("custom") == "custom mark", "Wrong vertex mark");
+    require(graph.get_vertex_mark(graph.get_vertex_index("custom")) == "custom mark",
+            "Wrong vertex mark");
 
     graph.resize(2);
     require(graph.size() == 2, "Graph resize failed");
@@ -40,23 +41,29 @@ void test_edges_and_marks()
     graph.add_vertex("B", "beta");
     graph.add_vertex("C", "gamma");
 
-    graph.add_edge("A", "B", 10);
-    require(graph.has_edge("A", "B"), "Added edge was not found");
-    require(!graph.has_edge("B", "A"), "Graph is not directed");
-    require(graph.get_edge_mark("A", "B") == 10, "Wrong edge mark");
+    const size_t a = graph.get_vertex_index("A");
+    const size_t b = graph.get_vertex_index("B");
+    const size_t c = graph.get_vertex_index("C");
 
-    graph.set_edge_mark("A", "B", 15);
-    require(graph.get_edge_mark("A", "B") == 15, "Edge mark update failed");
+    graph.add_edge(a, b, 10);
+    require(graph.has_edge(a, b), "Added edge was not found");
+    require(!graph.has_edge(b, a), "Graph is not directed");
+    require(graph.get_edge_mark(a, b) == 10, "Wrong edge mark");
 
-    graph.set_vertex_mark("B", "updated");
-    require(graph.get_vertex_mark("B") == "updated", "Vertex mark update failed");
+    graph.set_edge_mark(a, b, 15);
+    require(graph.get_edge_mark(a, b) == 15, "Edge mark update failed");
+
+    graph.set_vertex_mark(b, "updated");
+    require(graph.get_vertex_mark(b) == "updated", "Vertex mark update failed");
 
     Vector<std::string> marks = graph.get_vertex_marks();
     require(marks.size() == 3, "Wrong vertex marks vector size");
     require(marks.get(1) == "updated", "Wrong vertex marks vector value");
 
-    graph.remove_edge("A", "B");
-    require(!graph.has_edge("A", "B"), "Edge was not removed");
+    graph.add_edge(c, a, 7);
+    graph.remove_edge(a, b);
+    require(!graph.has_edge(a, b), "Edge was not removed");
+    require(graph.has_edge(c, a), "Removing an edge changed another edge");
 }
 
 void test_neighbor_iterator()
@@ -66,16 +73,20 @@ void test_neighbor_iterator()
     graph.add_vertex("B");
     graph.add_vertex("C");
     graph.add_vertex("D");
-    graph.add_edge("A", "B", 1);
-    graph.add_edge("A", "D", 2);
-    graph.add_edge("C", "A", 3);
 
-    std::vector<std::string> neighbors;
-    for (auto it = graph.begin_neighbors("A"); it != graph.end_neighbors("A"); ++it)
+    const size_t a = graph.get_vertex_index("A");
+    const size_t b = graph.get_vertex_index("B");
+    const size_t d = graph.get_vertex_index("D");
+    graph.add_edge(a, b, 1);
+    graph.add_edge(a, d, 2);
+    graph.add_edge(graph.get_vertex_index("C"), a, 3);
+
+    std::vector<size_t> neighbors;
+    for (auto it = graph.begin_neighbors(a); it != graph.end_neighbors(a); ++it)
         neighbors.push_back(*it);
 
     require(neighbors.size() == 2, "Wrong number of neighbors");
-    require(neighbors[0] == "B" && neighbors[1] == "D", "Wrong neighbor order");
+    require(neighbors[0] == b && neighbors[1] == d, "Wrong neighbor order");
 }
 
 void test_remove_vertex_and_copy()
@@ -84,18 +95,22 @@ void test_remove_vertex_and_copy()
     graph.add_vertex("A", "a");
     graph.add_vertex("B", "b");
     graph.add_vertex("C", "c");
-    graph.add_edge("A", "B", 4);
-    graph.add_edge("C", "B", 7);
+
+    const size_t a = graph.get_vertex_index("A");
+    const size_t b = graph.get_vertex_index("B");
+    const size_t c = graph.get_vertex_index("C");
+    graph.add_edge(a, b, 4);
+    graph.add_edge(c, b, 7);
 
     Graph<int, std::string> copy(graph);
-    copy.set_edge_mark("A", "B", 9);
-    require(graph.get_edge_mark("A", "B") == 4, "Graph copy is not independent");
+    copy.set_edge_mark(a, b, 9);
+    require(graph.get_edge_mark(a, b) == 4, "Graph copy is not independent");
 
-    graph.remove_vertex("B");
+    graph.remove_vertex(b);
     require(graph.size() == 2, "Vertex removal failed");
     require(!graph.has_vertex("B"), "Removed vertex still exists");
-    require(!graph.has_edge("A", "C"), "Unexpected edge after vertex removal");
-    require(copy.has_edge("A", "B"), "Original copy was changed");
+    require(!graph.has_edge(0, 1), "Unexpected edge after vertex removal");
+    require(copy.has_edge(a, b), "Original copy was changed");
 }
 
 void test_stream_read()
@@ -112,9 +127,11 @@ void test_stream_read()
     Graph<int, std::string> graph;
     input >> graph;
 
+    const size_t s = graph.get_vertex_index("s");
+    const size_t a = graph.get_vertex_index("a");
     require(graph.size() == 3, "Wrong graph size after reading");
-    require(graph.get_vertex_mark("s") == "source", "Wrong vertex mark after reading");
-    require(graph.get_edge_mark("s", "a") == 8, "Wrong edge mark after reading");
+    require(graph.get_vertex_mark(s) == "source", "Wrong vertex mark after reading");
+    require(graph.get_edge_mark(s, a) == 8, "Wrong edge mark after reading");
 }
 
 void test_invalid_operations()
@@ -136,7 +153,7 @@ void test_invalid_operations()
     bool missing_vertex_thrown = false;
     try
     {
-        graph.get_vertex_mark("missing");
+        graph.get_vertex_index("missing");
     }
     catch (const std::out_of_range &)
     {
@@ -147,13 +164,24 @@ void test_invalid_operations()
     bool missing_edge_thrown = false;
     try
     {
-        graph.get_edge_mark("A", "A");
+        graph.get_edge_mark(0, 0);
     }
     catch (const std::out_of_range &)
     {
         missing_edge_thrown = true;
     }
     require(missing_edge_thrown, "Missing edge mark was returned");
+
+    bool invalid_index_thrown = false;
+    try
+    {
+        graph.set_vertex_mark(1, "invalid");
+    }
+    catch (const std::out_of_range &)
+    {
+        invalid_index_thrown = true;
+    }
+    require(invalid_index_thrown, "Invalid vertex index was accepted");
 }
 
 int main()

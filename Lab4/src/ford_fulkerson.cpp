@@ -42,11 +42,11 @@ bool FordFulkerson::bfs(size_t source, size_t sink, Vector<long long> &parent) c
     return false;
 }
 
-long long FordFulkerson::find_max_flow(const std::string &source, const std::string &sink)
+long long FordFulkerson::find_max_flow(size_t source_index, size_t sink_index)
 {
-    const size_t source_index = graph_.get_vertex_index(source);
-    const size_t sink_index = graph_.get_vertex_index(sink);
     const size_t vertex_count = graph_.size();
+    if (source_index >= vertex_count || sink_index >= vertex_count)
+        throw std::out_of_range("Source or sink index is out of range");
 
     if (source_index == sink_index)
         throw std::invalid_argument("Source and sink must be different vertices");
