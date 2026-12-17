@@ -33,7 +33,8 @@ public:
 
     ~Vector() { delete[] data_; }
 
-    Data get(size_t index) const { return data_[index]; }
+    const Data& get(size_t index) const { return data_[index]; }
+    Data&       get(size_t index)       { return data_[index]; }
 
     void set(size_t index, Data value) { data_[index] = value; }
 

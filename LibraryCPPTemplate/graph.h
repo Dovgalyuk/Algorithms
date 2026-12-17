@@ -118,7 +118,7 @@ public:
                 return;
             }
         throw GraphException("Edge not found: " + from + " -> " + to);
-}
+    }
 
     EdgeLabel getEdgeLabel(const string& from, const string& to) const {
         checkVertex_(from);
@@ -140,6 +140,31 @@ public:
     const List<Edge>& neighbors(const string& name) const {
         checkVertex_(name);
         return adjacency_.at(name);
+    }
+
+    Vector<Vector<EdgeLabel>> adjacencyMatrix() const {
+        const size_t n = order_.size();
+
+        Vector<Vector<EdgeLabel>> m;
+        m.resize(n);
+        for (size_t i = 0; i < n; ++i) {
+            Vector<EdgeLabel> row;
+            row.resize(n);
+            m.set(i, row);
+        }
+
+        unordered_map<string, size_t> idx;
+        for (size_t i = 0; i < n; ++i) idx[order_.get(i)] = i;
+
+        for (size_t i = 0; i < n; ++i) {
+            const auto& name = order_.get(i);
+            const auto& lst  = adjacency_.at(name);
+            for (auto* it = lst.first(); it; it = it->next()) {
+                size_t j = idx.at(it->data().to);
+                m.get(i).set(j, it->data().label);
+            }
+        }
+        return m;
     }
 
     void readFrom(istream& in) {

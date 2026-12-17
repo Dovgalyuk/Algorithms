@@ -204,6 +204,21 @@ static void test_negative_weights() {
           res.maxShortestDistance == -5.0,
           "negative: some path found");
 }
+static void test_adjacency_matrix() {
+    Graph<string, double> g;
+    g.addVertex("A");
+    g.addVertex("B");
+    g.addVertex("C");
+    g.addEdge("A", "B", 5);
+    g.addEdge("B", "C", 3);
+
+    auto m = g.adjacencyMatrix();
+    CHECK(m.size() == 3, "matrix: 3x3");
+    CHECK(m.get(0).get(1) == 5, "matrix: A->B = 5");
+    CHECK(m.get(1).get(2) == 3, "matrix: B->C = 3");
+    CHECK(m.get(0).get(2) == 0, "matrix: A->C = 0 (no edge)");
+    CHECK(m.get(0).get(0) == 0, "matrix: A->A = 0 (diagonal)");
+}
 
 int main() {
     test_resize();
@@ -218,6 +233,7 @@ int main() {
     test_write_read_roundtrip();
     test_int_edge_label();
     test_negative_weights();
+    test_adjacency_matrix();
 
     if (failures == 0) {
         cout << "All graph API tests passed.\n";

@@ -5,9 +5,8 @@
 #include <string>
 #include <limits>
 #include <unordered_map>
-#include "../LibraryCPPTemplate/graph.h"
+#include "graph.h"
 #include "GraphIterator.h"
-
 
 using namespace std;
 
@@ -23,18 +22,21 @@ FloydResult findLongestShortestPath(Graph<VL, double>& g) {
     const size_t n = names.size();
     const double INF = numeric_limits<double>::max() / 4;
 
+    Vector<Vector<double>> adj = g.adjacencyMatrix();
+
     vector<vector<double>> dist(n, vector<double>(n, INF));
     vector<vector<int>>    next(n, vector<int>(n, -1));
-
-    unordered_map<string, size_t> idx;
-    for (size_t i = 0; i < n; ++i) idx[names.get(i)] = i;
 
     for (size_t i = 0; i < n; ++i) { dist[i][i] = 0; next[i][i] = (int)i; }
 
     for (size_t i = 0; i < n; ++i) {
-        for (auto it = beginNeighbors(g, names.get(i)); it != endNeighbors(g, names.get(i)); ++it) {
-            size_t j = idx.at(it->to);
-            if (it->label < dist[i][j]) { dist[i][j] = it->label; next[i][j] = (int)j; }
+        for (size_t j = 0; j < n; ++j) {
+            if (i == j) continue;
+            double w = adj.get(i).get(j);
+            if (w != 0) {
+                dist[i][j] = w;
+                next[i][j] = (int)j;
+            }
         }
     }
 
