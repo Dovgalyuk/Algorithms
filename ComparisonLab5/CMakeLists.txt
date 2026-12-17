@@ -8,6 +8,6 @@ target_include_directories(TestAssociativeArrayComparisonCPPTemplate PUBLIC ../L
 add_test(NAME TestAssociativeArrayComparisonCPPTemplate COMMAND TestAssociativeArrayComparisonCPPTemplate)
 
 set_tests_properties(TestAssociativeArrayComparisonCPPTemplate PROPERTIES
-        FIXTURES_REQUIRED AssociativeArrayData
+        FIXTURES_REQUIRED ComparisonData
         TIMEOUT 30
 )
