@@ -8,7 +8,7 @@
 #include "associativeArray.h"
 
 int main() {
-    std::ifstream input("../LibraryCPPTemplate/Tests/data.txt");
+    std::ifstream input("data.txt");
 
     if (!input) {
         std::cout << "File open error \n";
