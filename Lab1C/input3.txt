@@ -1,0 +1,14 @@
+5
+s 0
+a 0
+b 0
+c 0
+t 0
+7
+s a 3
+s b 1
+a c 2
+b c 5
+c t 7
+s t 20
+a t 11

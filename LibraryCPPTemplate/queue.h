@@ -1,58 +1,45 @@
 #ifndef QUEUE_TEMPLATE_H
 #define QUEUE_TEMPLATE_H
 
+#include "list.h"
+
+using namespace std;
+
 template <typename Data> class Queue
 {
 public:
-    // Create empty queue
-    Queue()
-    {
-    }
+    Queue() {}
 
-    // copy constructor
-    Queue(const Queue &a)
-    {
-        // implement or disable this function
-    }
+    Queue(const Queue &a) { copyFrom_(a); }
 
-    // assignment operator
     Queue &operator=(const Queue &a)
     {
-        // implement or disable this function
+        if (this != &a) {
+            list_.clear();
+            copyFrom_(a);
+        }
         return *this;
     }
 
-    // Deletes queue
-    ~Queue()
-    {
-    }
+    ~Queue() {}
 
-    // Includes new element into the queue
-    // Should be O(1) on average
-    void insert(Data data)
-    {
-    }
+    void insert(Data data) { list_.insert_after(list_.last(), data); }
 
-    // Retrieves first element from the queue
-    Data get() const
-    {
-        return Data();
-    }
+    Data get() const { return const_cast<List<Data>&>(list_).first()->data(); }
 
-    // Removes first element from the queue
-    // Should be O(1) on average
-    void remove()
-    {
-    }
+    void remove() { list_.erase_first(); }
 
-    // Returns true if the queue is empty
-    bool empty() const
-    {
-        return true;
-    }
+    bool empty() const { return list_.empty(); }
 
 private:
-    // private data should be here
+    List<Data> list_;
+
+    void copyFrom_(const Queue &a)
+    {
+        List<Data> tmp = a.list_;
+        for (auto* it = tmp.first(); it; it = it->next())
+            list_.insert_after(list_.last(), it->data());
+    }
 };
 
 #endif
