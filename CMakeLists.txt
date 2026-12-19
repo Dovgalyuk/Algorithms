@@ -17,9 +17,9 @@ else()
     endif()
 endif()
 
-add_subdirectory(LibraryC)
-add_subdirectory(LibraryCPP)
 add_subdirectory(LibraryCPPClass)
+add_subdirectory(Lab1)
+add_subdirectory(Lab2)
+add_subdirectory(Lab3)
 add_subdirectory(LibraryCPPTemplate)
-
-add_subdirectory(Lab1C)
+add_subdirectory(Lab4)
