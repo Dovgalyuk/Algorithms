@@ -15,11 +15,6 @@ class Graph
         VertexData data{};
     };
 
-    struct Triangle
-    {
-        size_t vertices[3];
-    };
-
     Vector<Cell> cells;
     size_t side;
 
@@ -39,59 +34,66 @@ class Graph
         return upCount + row * (side - 1) - row * (row - 1) / 2 + column;
     }
 
-    Triangle triangle(size_t index) const
+    bool neighbor_index(size_t vertex, size_t slot, size_t& result) const
     {
         size_t upCount = side * (side + 1) / 2;
         size_t row = 0;
         size_t column = 0;
 
-        if (index < upCount)
+        if (vertex < upCount)
         {
-            while (index >= up_index(row, 0) + side - row)
+            while (vertex >= up_index(row, 0) + side - row)
                 ++row;
 
-            column = index - up_index(row, 0);
+            column = vertex - up_index(row, 0);
 
-            return Triangle{ {
-                point_index(row, column),
-                point_index(row + 1, column),
-                point_index(row, column + 1)
-            } };
-        }
-
-        index -= upCount;
-
-        while (index >= row * (side - 1) - row * (row - 1) / 2 + side - row - 1)
-            ++row;
-
-        column = index - (row * (side - 1) - row * (row - 1) / 2);
-
-        return Triangle{ {
-            point_index(row + 1, column),
-            point_index(row, column + 1),
-            point_index(row + 1, column + 1)
-        } };
-    }
-
-    bool are_neighbors(size_t first, size_t second) const
-    {
-        Triangle firstTriangle = triangle(first);
-        Triangle secondTriangle = triangle(second);
-        size_t common = 0;
-
-        for (size_t i = 0; i < 3; ++i)
-        {
-            for (size_t j = 0; j < 3; ++j)
+            if (slot == 0 && row > 0)
             {
-                if (firstTriangle.vertices[i] == secondTriangle.vertices[j])
-                {
-                    ++common;
-                    break;
-                }
+                result = down_index(row - 1, column);
+                return true;
+            }
+
+            if (slot == 1 && column > 0)
+            {
+                result = down_index(row, column - 1);
+                return true;
+            }
+
+            if (slot == 2 && column + 1 < side - row)
+            {
+                result = down_index(row, column);
+                return true;
+            }
+        }
+        else
+        {
+            size_t index = vertex - upCount;
+
+            while (index >= row * (side - 1) - row * (row - 1) / 2 + side - row - 1)
+                ++row;
+
+            column = index - (row * (side - 1) - row * (row - 1) / 2);
+
+            if (slot == 0)
+            {
+                result = up_index(row, column);
+                return true;
+            }
+
+            if (slot == 1)
+            {
+                result = up_index(row, column + 1);
+                return true;
+            }
+
+            if (slot == 2)
+            {
+                result = up_index(row + 1, column);
+                return true;
             }
         }
 
-        return common == 2;
+        return false;
     }
 
     void build()
@@ -116,9 +118,11 @@ public:
 
         bool has_next() const
         {
-            for (size_t i = candidate; i < graph->size(); ++i)
+            for (size_t i = candidate; i < 3; ++i)
             {
-                if (i != currentVertex && graph->are_neighbors(currentVertex, i))
+                size_t neighbor;
+
+                if (graph->neighbor_index(currentVertex, i, neighbor))
                     return true;
             }
 
@@ -127,12 +131,13 @@ public:
 
         size_t next()
         {
-            while (candidate < graph->size())
+            while (candidate < 3)
             {
+                size_t neighbor;
                 size_t current = candidate++;
 
-                if (current != currentVertex && graph->are_neighbors(currentVertex, current))
-                    return current;
+                if (graph->neighbor_index(currentVertex, current, neighbor))
+                    return neighbor;
             }
 
             throw std::out_of_range("No more neighbors");
